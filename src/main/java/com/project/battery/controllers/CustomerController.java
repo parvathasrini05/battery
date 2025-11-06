@@ -1,7 +1,7 @@
 package com.project.battery.controllers;
 
 import com.project.battery.models.Customer;
-import com.project.battery.repositories.CustomerRepository;
+import com.project.battery.services.CustomerService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
@@ -11,29 +11,29 @@ import java.util.Optional;
 @CrossOrigin
 public class CustomerController {
 
-    private final CustomerRepository customerRepository;
+    private final CustomerService customerService;
 
-    public CustomerController(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
     }
 
     @GetMapping
     public List<Customer> getAllCustomers() {
-        return customerRepository.findAll();
+        return customerService.getAllCustomers();
     }
 
     @GetMapping("/{id}")
     public Optional<Customer> getCustomerById(@PathVariable Long id) {
-        return customerRepository.findById(id);
+        return customerService.getCustomerById(id);
     }
 
     @PostMapping
     public Customer createCustomer(@RequestBody Customer customer) {
-        return customerRepository.save(customer);
+        return customerService.saveCustomer(customer);
     }
 
     @DeleteMapping("/{id}")
     public void deleteCustomer(@PathVariable Long id) {
-        customerRepository.deleteById(id);
+        customerService.deleteCustomer(id);
     }
 }
