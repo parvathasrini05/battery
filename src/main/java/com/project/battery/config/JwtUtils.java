@@ -10,7 +10,7 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    private final String SECRET_KEY = "battery_secret_key"; // you can change this to something stronger
+	private final String SECRET_KEY = "myBatteryAppSecretKey123!";
 
     // 🔹 Generate JWT token
     public String generateToken(String username) {
