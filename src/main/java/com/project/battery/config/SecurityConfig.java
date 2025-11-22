@@ -7,67 +7,28 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer; 
 import org.springframework.security.config.http.SessionCreationPolicy; 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter; // IMPORTANT
-=======
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
->>>>>>> Stashed changes
-=======
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
->>>>>>> Stashed changes
+
 
 @Configuration
 public class SecurityConfig {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-    private final JwtAuthenticationFilter jwtAuthFilter; // Injected JWT Filter
+    private final JwtAuthenticationFilter jwtAuthFilter; // 💡 Declared once
 
-    // Constructor updated to inject JwtAuthenticationFilter
+    // 💡 Single, Correct Constructor
     public SecurityConfig(UserService userService, PasswordEncoder passwordEncoder, JwtAuthenticationFilter jwtAuthFilter) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
-        this.jwtAuthFilter = jwtAuthFilter;
+        this.jwtAuthFilter = jwtAuthFilter; // Assigned the injected filter
     }
 
-    // ✅ 1. Authentication Provider (No change)
-=======
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    // Injecting JwtAuthenticationFilter here
-    public SecurityConfig(UserService userService, PasswordEncoder passwordEncoder, JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
-
->>>>>>> Stashed changes
-=======
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    // Injecting JwtAuthenticationFilter here
-    public SecurityConfig(UserService userService, PasswordEncoder passwordEncoder, JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
-
->>>>>>> Stashed changes
+    // 1. Authentication Provider
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -76,84 +37,52 @@ public class SecurityConfig {
         return provider;
     }
 
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-    // ✅ 2. Authentication Manager (No change)
-=======
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+    // 2. Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-    // ✅ 3. Security Filter Chain - MODIFIED for JWT and Role-Based Access
-=======
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+    // 3. Security Filter Chain
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-=======
-            .cors(cors -> cors.disable()) // Add or configure CORS properly if needed
+            // Note: CORS configuration should generally be defined separately
+            .cors(AbstractHttpConfigurer::disable) 
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
->>>>>>> Stashed changes
-=======
-            .cors(cors -> cors.disable()) // Add or configure CORS properly if needed
-            .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
->>>>>>> Stashed changes
             .authenticationProvider(authenticationProvider())
-            // Configure stateless session management for JWT
-            .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             
-            // ADD JWT filter before Spring's authentication filter
+            // 💡 Add JWT filter before Spring's authentication filter (using the single, correct field)
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
 
             .authorizeHttpRequests(auth -> auth
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-                .requestMatchers("/api/auth/**").permitAll() // Allow register & login
-                
-                // ADMIN access for Shop Management features - Role-Based Access Control
-                .requestMatchers("/api/products/**", "/api/claims/**", "/api/orders/**", "/api/services/**").hasRole("ADMIN")
-                
-                // Public access for warranty checking (We'll build this endpoint next)
+
+                // Public Access (Catalog, Auth, Warranty Checker)
+                .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/warranties/check/**").permitAll() 
                 
-                // Everything else requires authentication
-=======
-=======
->>>>>>> Stashed changes
-                // Allow public access (Auth, Product Catalog view, and Warranty Checker)
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/products", "/api/products/{id}").permitAll() // Read-only access to catalog
-                .requestMatchers("/api/warranties/check/**").permitAll() // Public warranty checker
-
-                // Restrict critical Inventory/Management operations to ADMIN
-                .requestMatchers("/api/products/admin/**", "/api/products/{id}").hasRole("ADMIN") // CRUD & Inventory Updates
-                .requestMatchers("/api/customers", "/api/customers/{id}").hasRole("ADMIN") // Customer CRUD
-                .requestMatchers("/api/orders", "/api/orders/{id}").hasRole("ADMIN") // Order viewing/management
-                .requestMatchers("/api/claims/**").hasRole("ADMIN") // Claim processing
-                .requestMatchers("/api/services/**").hasRole("ADMIN") // Service request processing
+                // Allow read-only access to products for all users
+                .requestMatchers(
+                    "/api/products", 
+                    "/api/products/{id}", 
+                    "/api/products/filter"
+                ).permitAll() 
                 
-                // Allow authenticated users to place orders/service requests for themselves
+                // ADMIN access for Shop Management features - Role-Based Access Control
+                // Note: The /api/products/admin/** is good practice for specific admin-only functions like stock update
+                .requestMatchers("/api/products/admin/**").hasRole("ADMIN") 
+                .requestMatchers("/api/customers", "/api/customers/{id}").hasRole("ADMIN") 
+                .requestMatchers("/api/orders", "/api/orders/{id}").hasRole("ADMIN")
+                .requestMatchers("/api/claims/**").hasRole("ADMIN")
+                .requestMatchers("/api/services/**").hasRole("ADMIN")
+                
+                // Authenticated Access (Placing orders/service requests)
                 .requestMatchers("/api/orders/create", "/api/services").authenticated()
-                
-                // Catch-all for any other request not explicitly permitted
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+             
+                // Ensure any request not matched above MUST be authenticated
                 .anyRequest().authenticated()
-            )
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            );
 
         return http.build();
     }

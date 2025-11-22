@@ -1,31 +1,30 @@
-
 package com.project.battery.services;
 
 import com.project.battery.models.Warranty;
 import com.project.battery.repositories.WarrantyRepository;
-// ... other imports ...
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.Map; // 💡 Import for returning the result map
+import java.util.Map; 
 
 @Service
 public class WarrantyService {
     private final WarrantyRepository warrantyRepository;
-    // ... other repositories ...
+    // ... other repositories (e.g., CustomerRepository, ProductRepository) should be here if needed for other methods ...
 
-    // Constructor remains the same...
+    public WarrantyService(WarrantyRepository warrantyRepository) {
+        this.warrantyRepository = warrantyRepository;
+    }
 
-    // Existing methods...
+    // Existing methods (getAllWarranties, etc.) ...
 
     /**
      * Checks the warranty status for the public-facing API.
-     * @return A Map containing the status, expiry date, and a message.
      */
     public Map<String, Object> checkWarranty(String serialNumber, String customerPhone) {
         
+        // Note: This relies on the new method in WarrantyRepository
         Optional<Warranty> warrantyOpt = warrantyRepository.findBySerialNumberAndCustomerPhone(serialNumber, customerPhone);
         
         if (warrantyOpt.isEmpty()) {

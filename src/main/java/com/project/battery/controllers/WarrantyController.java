@@ -1,8 +1,8 @@
 package com.project.battery.controllers;
 
-// ... imports ...
+import com.project.battery.services.WarrantyService;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map; // 💡 Import for the response type
+import java.util.Map; 
 
 @RestController
 @RequestMapping("/api/warranties")
@@ -17,7 +17,7 @@ public class WarrantyController {
 
     // Existing CRUD methods...
 
-    // 💡 NEW Public Endpoint for Warranty Checker
+    // ✅ NEW Public Endpoint for Warranty Checker
     @GetMapping("/check")
     public Map<String, Object> checkWarrantyStatus(
             @RequestParam String serialNumber,
