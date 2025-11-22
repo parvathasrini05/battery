@@ -18,10 +18,14 @@ public class UserService implements UserDetailsService {
     private UserRepository userRepository;
 
     @Autowired
-    private PasswordEncoder passwordEncoder; // ✅ inject the bean
+    private PasswordEncoder passwordEncoder; 
 
-    // ✅ Save user
+    // ✅ Save user - MODIFIED to set default role
     public User saveUser(User user) {
+        // Set default role if not provided (essential for customer registration)
+        if (user.getRole() == null || user.getRole().isEmpty()) {
+            user.setRole("CUSTOMER"); 
+        }
         // Encode the password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
@@ -51,4 +55,3 @@ public class UserService implements UserDetailsService {
                 .build();
     }
 }
-

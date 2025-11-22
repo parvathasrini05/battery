@@ -3,6 +3,7 @@ package com.project.battery.models;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDate;
+import java.math.BigDecimal; // For totalAmount
 
 @Entity
 @Data
@@ -22,4 +23,7 @@ public class Order {
 
     private int quantity;
     private LocalDate orderDate;
+
+    private BigDecimal totalAmount; // NEW: For Invoice & Billing
+    private String orderStatus; // NEW: PENDING, SHIPPED, DELIVERED, CANCELED
 }
