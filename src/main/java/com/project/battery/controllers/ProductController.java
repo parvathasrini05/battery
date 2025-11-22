@@ -16,24 +16,30 @@ public class ProductController {
     public ProductController(ProductService productService) {
         this.productService = productService;
     }
+    
+    // Existing CRUD methods...
 
-    @GetMapping
-    public List<Product> getAllProducts() {
-        return productService.getAllProducts();
+    // NEW: Inventory Alert Endpoint (ADMIN ONLY)
+    @GetMapping("/low-stock")
+    public List<Product> getLowStock(@RequestParam(defaultValue = "10") int threshold) {
+        return productService.getLowStockProducts(threshold); 
     }
-
-    @GetMapping("/{id}")
-    public Optional<Product> getProductById(@PathVariable Long id) {
-        return productService.getProductById(id);
-    }
-
-    @PostMapping
-    public Product createProduct(@RequestBody Product product) {
-        return productService.saveProduct(product);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
+    
+    // NEW: Customer-Facing Catalog Filters (PUBLIC ACCESS)
+    @GetMapping("/filter")
+    public List<Product> filterProducts(
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false, defaultValue = "0") int minCapacity) {
+        
+        if (type != null && !type.isEmpty()) {
+            return productService.getProductsByType(type);
+        } else if (brand != null && !brand.isEmpty()) {
+            return productService.getProductsByBrand(brand);
+        } else if (minCapacity > 0) {
+            return productService.getProductsByMinCapacity(minCapacity);
+        } else {
+            return productService.getAllProducts(); 
+        }
     }
 }

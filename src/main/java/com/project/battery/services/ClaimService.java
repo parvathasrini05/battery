@@ -4,14 +4,14 @@ import com.project.battery.models.Claim;
 import com.project.battery.models.Customer;
 import com.project.battery.models.Product;
 import com.project.battery.models.Warranty;
+
+// 💡 CORRECT REPOSITORY IMPORTS
 import com.project.battery.repositories.ClaimRepository;
 import com.project.battery.repositories.CustomerRepository;
 import com.project.battery.repositories.ProductRepository;
 import com.project.battery.repositories.WarrantyRepository;
 
-import com.project.battery.repositories.*;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
