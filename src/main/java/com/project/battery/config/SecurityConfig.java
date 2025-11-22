@@ -8,11 +8,19 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer; 
 import org.springframework.security.config.http.SessionCreationPolicy; 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter; // IMPORTANT
+=======
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+>>>>>>> Stashed changes
 =======
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -26,6 +34,7 @@ public class SecurityConfig {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
     private final JwtAuthenticationFilter jwtAuthFilter; // Injected JWT Filter
 
@@ -48,6 +57,17 @@ public class SecurityConfig {
     }
 
 >>>>>>> Stashed changes
+=======
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    // Injecting JwtAuthenticationFilter here
+    public SecurityConfig(UserService userService, PasswordEncoder passwordEncoder, JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.userService = userService;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
+
+>>>>>>> Stashed changes
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -57,7 +77,10 @@ public class SecurityConfig {
     }
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     // ✅ 2. Authentication Manager (No change)
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
     @Bean
@@ -66,7 +89,10 @@ public class SecurityConfig {
     }
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     // ✅ 3. Security Filter Chain - MODIFIED for JWT and Role-Based Access
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
     @Bean
@@ -74,6 +100,11 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+            .cors(cors -> cors.disable()) // Add or configure CORS properly if needed
+            .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+>>>>>>> Stashed changes
 =======
             .cors(cors -> cors.disable()) // Add or configure CORS properly if needed
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -87,6 +118,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
                 .requestMatchers("/api/auth/**").permitAll() // Allow register & login
                 
                 // ADMIN access for Shop Management features - Role-Based Access Control
@@ -97,6 +129,8 @@ public class SecurityConfig {
                 
                 // Everything else requires authentication
 =======
+=======
+>>>>>>> Stashed changes
                 // Allow public access (Auth, Product Catalog view, and Warranty Checker)
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/products", "/api/products/{id}").permitAll() // Read-only access to catalog
@@ -113,6 +147,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/orders/create", "/api/services").authenticated()
                 
                 // Catch-all for any other request not explicitly permitted
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
                 .anyRequest().authenticated()
             )
