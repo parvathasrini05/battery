@@ -1,8 +1,11 @@
 package com.project.battery.controllers;
 
+import com.project.battery.models.Warranty;
 import com.project.battery.services.WarrantyService;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map; 
+import java.util.List;
+import java.util.Optional;
+import java.util.Map; // Used for the public checkWarranty response
 
 @RestController
 @RequestMapping("/api/warranties")
@@ -15,9 +18,56 @@ public class WarrantyController {
         this.warrantyService = warrantyService;
     }
 
-    // Existing CRUD methods...
+    // --- ADMIN ACCESS (CRUD Operations) ---
 
-    // ✅ NEW Public Endpoint for Warranty Checker
+    @GetMapping // ADMIN: Get all warranties
+    public List<Warranty> getAllWarranties() {
+        return warrantyService.getAllWarranties();
+    }
+
+    @GetMapping("/{id}") // ADMIN: Get warranty by ID
+    public Optional<Warranty> getWarrantyById(@PathVariable Long id) {
+        return warrantyService.getWarrantyById(id);
+    }
+
+    // ADMIN: Create warranty for specific product & customer
+    @PostMapping("/create/{productId}/{customerId}")
+    public Warranty createWarranty(
+            @PathVariable Long productId,
+            @PathVariable Long customerId,
+            @RequestBody Warranty warranty
+    ) {
+        return warrantyService.createWarranty(productId, customerId, warranty);
+    }
+
+    @PutMapping("/{id}") // ADMIN: Update warranty details
+    public Warranty updateWarranty(@PathVariable Long id, @RequestBody Warranty updatedWarranty) {
+        return warrantyService.updateWarranty(id, updatedWarranty);
+    }
+
+    @DeleteMapping("/{id}") // ADMIN: Delete warranty
+    public void deleteWarranty(@PathVariable Long id) {
+        warrantyService.deleteWarranty(id);
+    }
+    
+    // --- ADMIN REPORTING ENDPOINTS ---
+
+    @GetMapping("/expired") // ADMIN: Get expired warranties
+    public List<Warranty> getExpiredWarranties() {
+        return warrantyService.getExpiredWarranties();
+    }
+
+    @GetMapping("/active") // ADMIN: Get active warranties
+    public List<Warranty> getActiveWarranties() {
+        return warrantyService.getActiveWarranties();
+    }
+
+    // --- PUBLIC ACCESS (Warranty Checker) ---
+
+    /**
+     * Public endpoint for customers to check warranty status using serial number and phone number.
+     * Accessible without authentication (as configured in SecurityConfig).
+     */
     @GetMapping("/check")
     public Map<String, Object> checkWarrantyStatus(
             @RequestParam String serialNumber,
@@ -25,6 +75,4 @@ public class WarrantyController {
         
         return warrantyService.checkWarranty(serialNumber, customerPhone);
     }
-    
-    // Existing customer/product search methods...
 }
