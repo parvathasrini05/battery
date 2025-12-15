@@ -22,25 +22,60 @@ public class Customer {
 
     public Customer() {}
 
-    // You should manually update any existing parameterized constructors
+    // ----- Utility Getter for Compatibility -----
+    /**
+     * Provides the full name (first + last) required by services
+     * like NotificationService that were looking for a simple 'name' field.
+     */
+    public String getName() { 
+        if (firstName == null && lastName == null) {
+            return "N/A";
+        }
+        return (firstName != null ? firstName : "") + 
+               (lastName != null ? " " + lastName : "");
+    }
+    // -------------------------------------------
 
     // ----- Getters and Setters -----
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() { 
+        return id; 
+    }
+    public void setId(Long id) { 
+        this.id = id; 
+    }
 
-    // Updated Getters and Setters
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getFirstName() { 
+        return firstName; 
+    }
+    public void setFirstName(String firstName) { 
+        this.firstName = firstName; 
+    }
 
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getLastName() { 
+        return lastName; 
+    }
+    public void setLastName(String lastName) { 
+        this.lastName = lastName; 
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getEmail() { 
+        return email; 
+    }
+    public void setEmail(String email) { 
+        this.email = email; 
+    }
 
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
+    public String getPhone() { 
+        return phone; 
+    }
+    public void setPhone(String phone) { 
+        this.phone = phone; 
+    }
 
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public String getAddress() { 
+        return address; 
+    }
+    public void setAddress(String address) { 
+        this.address = address; 
+    }
 }
