@@ -9,6 +9,7 @@ import Shop from './pages/Shop';
 import WarrantyCheck from './pages/WarrantyCheck';
 import ServiceRequest from './pages/ServiceRequest';
 import Login from './pages/Login';
+import Register from './pages/Register';
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
         <Route path="/warranty" element={<WarrantyCheck />} />
         <Route path="/service" element={<ServiceRequest />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
       </Routes>
 
       <footer className="py-4 bg-dark text-white text-center mt-5">
