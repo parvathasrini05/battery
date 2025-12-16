@@ -35,3 +35,22 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Custom utility for the Home page */
+.mt-n5 {
+  margin-top: -60px !important;
+  position: relative;
+  z-index: 10;
+}
+
+.rounded-4 {
+  border-radius: 1.25rem !important;
+}
+
+.card {
+  transition: transform 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-10px);
+}
