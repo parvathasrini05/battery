@@ -3,6 +3,7 @@ package com.project.battery.config;
 import com.project.battery.services.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -13,22 +14,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-
 @Configuration
 public class SecurityConfig {
 
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
-    private final JwtAuthenticationFilter jwtAuthFilter; // 💡 Declared once
+    private final JwtAuthenticationFilter jwtAuthFilter;
 
-    // 💡 Single, Correct Constructor
     public SecurityConfig(UserService userService, PasswordEncoder passwordEncoder, JwtAuthenticationFilter jwtAuthFilter) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
-        this.jwtAuthFilter = jwtAuthFilter; // Assigned the injected filter
+        this.jwtAuthFilter = jwtAuthFilter;
     }
 
-    // 1. Authentication Provider
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -37,50 +35,60 @@ public class SecurityConfig {
         return provider;
     }
 
-    // 2. Authentication Manager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 
-    // 3. Security Filter Chain
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
-            // Note: CORS configuration should generally be defined separately
             .cors(AbstractHttpConfigurer::disable) 
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
-            
-            // 💡 Add JWT filter before Spring's authentication filter (using the single, correct field)
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
 
             .authorizeHttpRequests(auth -> auth
-
-                // Public Access (Catalog, Auth, Warranty Checker)
-                .requestMatchers("/api/auth/**").permitAll()
+                // 1. PUBLIC ACCESS
+                // Registration and Login must be open to everyone
+                .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                // Warranty checker is public so customers can check without logging in
                 .requestMatchers("/api/warranties/check/**").permitAll() 
+
+                // 2. LOGGED-IN USER ACCESS (CUSTOMERS & ADMINS)
+                // Requirement: Only logged-in users can view products, accessories, and request services
+                .requestMatchers("/api/products/**").authenticated()
+                .requestMatchers("/api/accessories/**").authenticated()
+                .requestMatchers("/api/orders/create").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/services").authenticated()
+
+                // 3. ADMIN ONLY ACCESS
+                // Product Management (Add/Update/Delete)
+                .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
                 
-                // Allow read-only access to products for all users
-                .requestMatchers(
-                    "/api/products", 
-                    "/api/products/{id}", 
-                    "/api/products/filter"
-                ).permitAll() 
-                
-                // ADMIN access for Shop Management features - Role-Based Access Control
-                // Note: The /api/products/admin/** is good practice for specific admin-only functions like stock update
-                .requestMatchers("/api/products/admin/**").hasRole("ADMIN") 
-                .requestMatchers("/api/customers", "/api/customers/{id}").hasRole("ADMIN") 
-                .requestMatchers("/api/orders", "/api/orders/{id}").hasRole("ADMIN")
+                // Inventory & Accessory Management
+                .requestMatchers(HttpMethod.POST, "/api/accessories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/accessories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/accessories/**").hasRole("ADMIN")
+
+                // Customer & Order Management
+                .requestMatchers("/api/customers/**").hasRole("ADMIN")
+                .requestMatchers("/api/orders").hasRole("ADMIN")
+                .requestMatchers("/api/orders/{id}").hasRole("ADMIN")
+                .requestMatchers("/api/orders/report/**").hasRole("ADMIN")
+
+                // Claims & Service Management
                 .requestMatchers("/api/claims/**").hasRole("ADMIN")
-                .requestMatchers("/api/services/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/services/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/services/**").hasRole("ADMIN")
                 
-                // Authenticated Access (Placing orders/service requests)
-                .requestMatchers("/api/orders/create", "/api/services").authenticated()
-             
-                // Ensure any request not matched above MUST be authenticated
+                // Warranty Registration
+                .requestMatchers("/api/warranties/create/**").hasRole("ADMIN")
+
+                // 4. CATCH-ALL
                 .anyRequest().authenticated()
             );
 
