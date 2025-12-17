@@ -68,7 +68,7 @@ const Login = () => {
                     </form>
                     
                     <div className="text-center">
-                        <p className="small text-muted">Don't have an account? <a href="/register" style={{color: 'var(--sunpower-orange)'}}>Contact Admin</a></p>
+                        <p className="small text-muted">Don't have an account? <a href="/register" style={{color: 'var(--sunpower-orange)'}}>Register here</a></p>
                     </div>
                 </div>
             </div>
