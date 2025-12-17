@@ -1,96 +1,202 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axiosConfig';
-import { Package, Search, Filter, Droplets, Battery as BatteryIcon } from 'lucide-react';
+import ProductCard from '../components/ProductCard';
+import { Search, Filter, Package, Droplets, X, ChevronDown, Loader2 } from 'lucide-react';
 
 const Catalog = () => {
     const [products, setProducts] = useState([]);
     const [accessories, setAccessories] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    // Multi-select Filter State
+    const [filters, setFilters] = useState({
+        brands: [],
+        warranty: [],
+        type: [],
+        capacity: []
+    });
 
     useEffect(() => {
-        fetchData();
+        loadData();
     }, []);
 
-    const fetchData = async () => {
+    const loadData = async () => {
+        setLoading(true);
         try {
-            // Requirement: Only logged-in users can view the catalog
             const [prodRes, accRes] = await Promise.all([
                 api.get('/products'),
                 api.get('/accessories')
             ]);
-            setProducts(prodRes.data);
-            setAccessories(accRes.data);
-            setLoading(false);
+            setProducts(prodRes.data || []);
+            setAccessories(accRes.data || []);
         } catch (err) {
-            console.error("Error fetching catalog", err);
+            console.error("Error loading catalog:", err);
+        } finally {
             setLoading(false);
         }
     };
 
-    const filteredProducts = products.filter(p => 
-        p.brand.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    const handleChecklist = (category, value) => {
+        setFilters(prev => {
+            const current = prev[category];
+            const updated = current.includes(value) 
+                ? current.filter(item => item !== value) 
+                : [...current, value];
+            return { ...prev, [category]: updated };
+        });
+    };
+
+    const filteredProducts = products.filter(p => {
+        const matchesSearch = (p.name || '').toLowerCase().includes(searchTerm.toLowerCase()) || 
+                             (p.brand || '').toLowerCase().includes(searchTerm.toLowerCase());
+        
+        const matchesBrand = filters.brands.length === 0 || filters.brands.includes(p.brand);
+        const matchesWarranty = filters.warranty.length === 0 || filters.warranty.includes(p.warrantyMonths?.toString());
+        const matchesType = filters.type.length === 0 || filters.type.includes(p.type);
+        const matchesCapacity = filters.capacity.length === 0 || filters.capacity.includes(p.capacityAh?.toString());
+
+        return matchesSearch && matchesBrand && matchesWarranty && matchesType && matchesCapacity;
+    });
+
+    const FilterSection = ({ title, category, options }) => (
+        <div className="mb-8 border-b border-gray-100 pb-6">
+            <h3 className="font-bold text-gray-900 mb-4 text-xs uppercase tracking-widest flex justify-between items-center">
+                {title} <ChevronDown size={14} className="text-gray-400" />
+            </h3>
+            <div className="space-y-3">
+                {options.map(opt => (
+                    <label key={opt} className="flex items-center gap-3 cursor-pointer group">
+                        <input 
+                            type="checkbox" 
+                            className="w-5 h-5 rounded border-gray-300 text-yellow-500 focus:ring-yellow-500 transition cursor-pointer"
+                            checked={filters[category].includes(opt.toString())}
+                            onChange={() => handleChecklist(category, opt.toString())}
+                        />
+                        <span className="text-sm text-gray-600 group-hover:text-yellow-600 transition-colors font-medium">{opt}</span>
+                    </label>
+                ))}
+            </div>
+        </div>
     );
 
-    if (loading) return <div className="text-center mt-20 text-xl">Loading SunPower Catalog...</div>;
-
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
-            {/* Search and Header */}
-            <div className="max-w-7xl mx-auto mb-10">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-                        <BatteryIcon className="text-yellow-500" /> Battery Catalog
-                    </h1>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+        <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-x-hidden">
+            
+            {/* MAIN CONTENT AREA 
+                pt-32: Safety gap below the navbar
+                mt-4: Extra breathing room
+            */}
+            <main className="flex-1 p-6 md:p-10 pt-32 mt-4 max-w-7xl mx-auto w-full">
+                
+                {/* Header Container: Heading, Filter, and Search Bar */}
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    
+                    <div className="flex items-center gap-4 flex-wrap">
+                        <h2 className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+                            <Package className="text-yellow-500" size={32} /> 
+                            Lead-Acid Batteries
+                        </h2>
+                        
+                        {/* Filter Trigger Button */}
+                        <button 
+                            onClick={() => setIsSidebarOpen(true)}
+                            className="flex items-center gap-2 bg-slate-50 border-2 border-slate-200 px-6 py-2.5 rounded-full hover:border-yellow-500 hover:text-yellow-600 transition-all font-bold text-slate-700 shadow-sm"
+                        >
+                            <Filter size={18} /> 
+                            <span>Filter</span>
+                        </button>
+                    </div>
+
+                    {/* Search Bar - Positioned on the right */}
+                    <div className="relative w-full lg:w-96 group">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-yellow-500 transition-colors" size={20} />
                         <input 
                             type="text" 
                             placeholder="Search Brand or Model..." 
-                            className="pl-10 pr-4 py-2 border rounded-full outline-none focus:ring-2 focus:ring-yellow-400"
+                            className="w-full pl-12 pr-6 py-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-yellow-500 outline-none transition-all placeholder:text-slate-400 text-slate-900 font-medium"
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
                 </div>
 
-                {/* Battery Section */}
-                <h2 className="text-xl font-semibold mb-4 text-gray-700">Lead-Acid Batteries</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-12">
-                    {filteredProducts.map(p => (
-                        <div key={p.id} className="bg-white rounded-xl shadow-md p-5 border hover:shadow-lg transition">
-                            <span className="bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded">{p.brand}</span>
-                            <h3 className="font-bold text-lg mt-2">{p.name}</h3>
-                            <p className="text-sm text-gray-500">{p.type} | {p.capacityAh}Ah</p>
-                            <div className="mt-4 flex justify-between items-center">
-                                <span className="text-xl font-bold text-gray-900">${p.price}</span>
-                                <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                    View Details
-                                </button>
-                            </div>
-                        </div>
-                    ))}
+                {/* --- Grid for Batteries --- */}
+                {loading ? (
+                    <div className="flex justify-center py-24"><Loader2 className="animate-spin text-yellow-500 w-12 h-12" /></div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {filteredProducts.map((item, idx) => (
+                            <ProductCard key={item.id || idx} item={item} type="battery" onUpdate={loadData} />
+                        ))}
+                    </div>
+                )}
+
+                {/* --- Accessories Section --- */}
+                <div className="mt-20 mb-10 border-t pt-16">
+                    <h2 className="text-3xl font-black text-gray-900 flex items-center gap-3 mb-8">
+                        <Droplets className="text-blue-500" size={32} /> Accessories & Maintenance
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {accessories.length > 0 ? (
+                            accessories.map((item, idx) => (
+                                <ProductCard key={item.id || idx} item={item} type="accessory" onUpdate={loadData} />
+                            ))
+                        ) : (
+                            <div className="col-span-full py-10 text-gray-400 italic">No accessories currently available in stock.</div>
+                        )}
+                    </div>
+                </div>
+            </main>
+
+            {/* --- RIGHT-SIDE SLIDING FILTER DRAWER --- */}
+            
+            {/* Backdrop: z-[100] ensures it sits above the navbar */}
+            {isSidebarOpen && (
+                <div 
+                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] transition-opacity duration-300"
+                    onClick={() => setIsSidebarOpen(false)}
+                />
+            )}
+
+            {/* Sidebar Container: z-[110] ensures it sits above the backdrop */}
+            <aside className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-[110] shadow-2xl transform transition-transform duration-500 ease-out p-8 flex flex-col ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                
+                <div className="flex justify-between items-center mb-10">
+                    <div className="flex items-center gap-3">
+                        <Filter className="text-yellow-500" size={24} />
+                        <h2 className="text-2xl font-black text-gray-800 tracking-tight">Filters</h2>
+                    </div>
+                    <button 
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors group"
+                    >
+                        <X size={28} className="text-gray-400 group-hover:text-red-500" />
+                    </button>
                 </div>
 
-                {/* Accessories Section */}
-                <h2 className="text-xl font-semibold mb-4 text-gray-700 flex items-center gap-2">
-                    <Droplets className="text-blue-500" /> Accessories
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {accessories.map(a => (
-                        <div key={a.id} className="bg-white rounded-xl shadow-md p-5 border border-blue-50">
-                            <h3 className="font-bold text-lg">{a.name}</h3>
-                            <p className="text-sm text-gray-500">{a.category}</p>
-                            <div className="mt-4 flex justify-between items-center">
-                                <span className="text-xl font-bold text-gray-900">${a.price}</span>
-                                <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-                                    Add to Cart
-                                </button>
-                            </div>
-                        </div>
-                    ))}
+                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                    <FilterSection title="Brands" category="brands" options={['Amaron', 'Exide', 'Luminous']} />
+                    <FilterSection title="Battery Type" category="type" options={['Inverter', 'Automotive', 'Tubular']} />
+                    <FilterSection title="Warranty (Months)" category="warranty" options={['18', '36', '48', '60']} />
+                    <FilterSection title="Capacity (Ah)" category="capacity" options={['35', '100', '150', '200']} />
                 </div>
-            </div>
+
+                <div className="mt-8 pt-6 border-t space-y-3">
+                    <button 
+                        onClick={() => setIsSidebarOpen(false)}
+                        className="w-full bg-yellow-500 text-white py-4 rounded-2xl font-black hover:bg-yellow-600 transition shadow-lg"
+                    >
+                        Apply Filters
+                    </button>
+                    <button 
+                        onClick={() => setFilters({ brands: [], warranty: [], type: [], capacity: [] })}
+                        className="w-full py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition"
+                    >
+                        Reset All
+                    </button>
+                </div>
+            </aside>
         </div>
     );
 };

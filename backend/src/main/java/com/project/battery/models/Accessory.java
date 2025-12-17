@@ -1,23 +1,34 @@
 package com.project.battery.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import java.math.BigDecimal; // Recommended for currency
+import jakarta.persistence.*;
+import java.math.BigDecimal;
 
 @Entity
+@Table(name = "accessory") // Ensure this matches your DB table name exactly
 public class Accessory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    private String name; // e.g., "Distilled Water (1L)", "Battery Stand", "Service Fee - Refill"
-    private String category; // e.g., "Liquid", "Hardware", "Service"
+    private String name;
+    private String category;
+    
+    @Column(name = "stock_quantity")
     private int stockQuantity;
+    
     private BigDecimal price;
-    
-    // Getters, Setters, Constructors (omitted for brevity)
-    
-    // Example: setStockQuantity(int stockQuantity) { this.stockQuantity = stockQuantity; }
+
+    // --- CRITICAL FIX: Add these Public Getters ---
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public String getCategory() { return category; }
+    public int getStockQuantity() { return stockQuantity; }
+    public BigDecimal getPrice() { return price; }
+
+    // --- Add these Public Setters ---
+    public void setId(Long id) { this.id = id; }
+    public void setName(String name) { this.name = name; }
+    public void setCategory(String category) { this.category = category; }
+    public void setStockQuantity(int stockQuantity) { this.stockQuantity = stockQuantity; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 }

@@ -13,6 +13,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
@@ -44,7 +49,15 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
-            .cors(AbstractHttpConfigurer::disable) 
+            // ✅ UPDATED: Added proper CORS configuration for Vite/Frontend
+            .cors(cors -> cors.configurationSource(request -> {
+                CorsConfiguration config = new CorsConfiguration();
+                config.setAllowedOrigins(List.of("http://localhost:3000"));
+                config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                config.setAllowedHeaders(List.of("*"));
+                config.setAllowCredentials(true);
+                return config;
+            }))
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
@@ -54,8 +67,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/warranties/check/**").permitAll() 
 
                 // 2. AUTHENTICATED (CUSTOMERS + ADMIN)
-                .requestMatchers("/api/notifications/**").authenticated() // Access to view personal alerts
-                .requestMatchers("/api/products/**").authenticated()      // Requirement: Catalog only for logged in users
+                .requestMatchers("/api/notifications/**").authenticated() 
+                .requestMatchers("/api/products/**").authenticated()      
                 .requestMatchers("/api/accessories/**").authenticated()
                 .requestMatchers("/api/orders/create").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/services").authenticated()
@@ -66,7 +79,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
                 .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/services/**").hasRole("ADMIN")
-             // Inside authorizeHttpRequests
                 .requestMatchers("/api/admin/dashboard/**").hasRole("ADMIN")
                 
                 .anyRequest().authenticated()

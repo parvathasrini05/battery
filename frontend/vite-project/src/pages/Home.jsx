@@ -1,5 +1,6 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
+import banner from '../assets/banner.png';
 import { 
   ArrowRight, Zap, Shield, Droplets, 
   Clock, Instagram, Twitter, Star, Quote 
@@ -47,7 +48,7 @@ const Home = () => {
 
                     <div className="lg:w-1/2 relative">
                         <img
-                            src="https://images.unsplash.com/photo-1620939511593-39931759d611?auto=format&fit=crop&q=80&w=800"
+                            src={banner} // Use the imported variable name here
                             alt="SunPower Battery"
                             className="rounded-3xl shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500"
                         />
