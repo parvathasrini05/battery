@@ -1,13 +1,10 @@
 package com.project.battery.services;
 
-import com.project.battery.models.Warranty;
-import com.project.battery.models.ServiceRequest;
-import com.project.battery.repositories.WarrantyRepository;
-import com.project.battery.repositories.ServiceRequestRepository;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import com.project.battery.models.*;
+import com.project.battery.repositories.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,76 +14,72 @@ public class NotificationService {
 
     private final WarrantyRepository warrantyRepository;
     private final ServiceRequestRepository serviceRequestRepository;
-    private final JavaMailSender mailSender; // ✅ Added for real email sending
+    private final NotificationRepository notificationRepository;
+    private final UserRepository userRepository;
 
     public NotificationService(WarrantyRepository warrantyRepository, 
                                ServiceRequestRepository serviceRequestRepository,
-                               JavaMailSender mailSender) {
+                               NotificationRepository notificationRepository,
+                               UserRepository userRepository) {
         this.warrantyRepository = warrantyRepository;
         this.serviceRequestRepository = serviceRequestRepository;
-        this.mailSender = mailSender;
+        this.notificationRepository = notificationRepository;
+        this.userRepository = userRepository;
     }
 
     /**
-     * ✅ TASK 1: CHECK WARRANTY EXPIRY
-     * Scheduled for 9:00 AM daily.
+     * ✅ TASK 1: Internal Warranty Expiry Alert
+     * Runs daily at 9:00 AM.
      */
     @Scheduled(cron = "0 0 9 * * *")
-    public void sendWarrantyExpiryReminders() {
+    @Transactional
+    public void createWarrantyExpiryNotifications() {
         LocalDate today = LocalDate.now();
         LocalDate thirtyDaysLater = today.plusDays(30);
 
         List<Warranty> expiringWarranties = warrantyRepository.findByWarrantyEndBetween(today, thirtyDaysLater);
 
         for (Warranty warranty : expiringWarranties) {
-            String customerEmail = warranty.getCustomer().getEmail();
-            if (customerEmail != null) {
-                sendEmail(
-                    customerEmail,
-                    "Warranty Expiry Reminder: " + warranty.getProductName(),
-                    "Dear " + warranty.getCustomer().getName() + ",\n\n" +
-                    "This is a reminder that the warranty for your " + warranty.getProductName() + 
-                    " (Serial: " + warranty.getSerialNumber() + ") will expire on " + warranty.getWarrantyEnd() + ".\n" +
-                    "Please visit our shop if you require any maintenance before the expiry date."
-                );
-            }
+            userRepository.findByEmail(warranty.getCustomer().getEmail()).ifPresent(user -> {
+                String title = "Warranty Reminder";
+                String msg = "Your warranty for " + warranty.getProductName() + " expires on " + warranty.getWarrantyEnd();
+                notificationRepository.save(new Notification(title, msg, user));
+            });
         }
     }
 
     /**
-     * ✅ TASK 2: FOLLOW UP ON PENDING SERVICE REQUESTS
-     * Scheduled for 9:15 AM daily. Alerts the Admin.
+     * ✅ TASK 2: Internal Admin Service Alerts
+     * Runs daily at 9:15 AM.
      */
     @Scheduled(cron = "0 15 9 * * *")
-    public void sendServiceFollowUpReminders() {
-        List<String> pendingStatuses = List.of("PENDING", "IN_PROGRESS", "AWAITING_PARTS");
+    @Transactional
+    public void createAdminServiceAlerts() {
+        List<String> pendingStatuses = List.of("PENDING", "IN_PROGRESS");
         List<ServiceRequest> openRequests = serviceRequestRepository.findByStatusIn(pendingStatuses);
 
         if (!openRequests.isEmpty()) {
-            // In a real scenario, "admin@shop.com" would be your shop's official email
-            sendEmail(
-                "admin@shop.com",
-                "Action Required: " + openRequests.size() + " Pending Service Requests",
-                "The following service requests require attention:\n\n" +
-                openRequests.stream()
-                    .map(r -> "- ID: " + r.getId() + " | Type: " + r.getRequestType() + " | Status: " + r.getStatus())
-                    .reduce("", (a, b) -> a + b + "\n")
-            );
+            List<User> admins = userRepository.findAll().stream()
+                    .filter(u -> "ADMIN".equals(u.getRole())).toList();
+
+            for (User admin : admins) {
+                notificationRepository.save(new Notification(
+                    "Service Pending", 
+                    "There are " + openRequests.size() + " service requests waiting for action.", 
+                    admin
+                ));
+            }
         }
     }
 
-    // --- Private Helper Method to send simple emails ---
-    private void sendEmail(String to, String subject, String body) {
-        try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("your-shop-email@gmail.com");
-            message.setTo(to);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
-            System.out.println("Email successfully sent to: " + to);
-        } catch (Exception e) {
-            System.err.println("Failed to send email to " + to + ": " + e.getMessage());
-        }
+    public List<Notification> getUserNotifications(Long userId) {
+        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
+    }
+
+    public void markAsRead(Long notificationId) {
+        notificationRepository.findById(notificationId).ifPresent(n -> {
+            n.setRead(true);
+            notificationRepository.save(n);
+        });
     }
 }

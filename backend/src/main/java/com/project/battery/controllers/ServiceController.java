@@ -27,9 +27,16 @@ public class ServiceController {
         return serviceRequestService.getRequestById(id);
     }
 
+    // FOR CUSTOMERS: Request a service (Distilled water/Diagnosis)
     @PostMapping
     public ServiceRequest createRequest(@RequestBody ServiceRequest request) {
         return serviceRequestService.saveRequest(request);
+    }
+
+    // FOR ADMIN: Update status to COMPLETED
+    @PutMapping("/{id}/status")
+    public ServiceRequest updateStatus(@PathVariable Long id, @RequestParam String status) {
+        return serviceRequestService.updateStatus(id, status);
     }
 
     @DeleteMapping("/{id}")

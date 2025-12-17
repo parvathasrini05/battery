@@ -48,47 +48,27 @@ public class SecurityConfig {
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-
             .authorizeHttpRequests(auth -> auth
-                // 1. PUBLIC ACCESS
-                // Registration and Login must be open to everyone
+                // 1. PUBLIC
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                // Warranty checker is public so customers can check without logging in
                 .requestMatchers("/api/warranties/check/**").permitAll() 
 
-                // 2. LOGGED-IN USER ACCESS (CUSTOMERS & ADMINS)
-                // Requirement: Only logged-in users can view products, accessories, and request services
-                .requestMatchers("/api/products/**").authenticated()
+                // 2. AUTHENTICATED (CUSTOMERS + ADMIN)
+                .requestMatchers("/api/notifications/**").authenticated() // Access to view personal alerts
+                .requestMatchers("/api/products/**").authenticated()      // Requirement: Catalog only for logged in users
                 .requestMatchers("/api/accessories/**").authenticated()
                 .requestMatchers("/api/orders/create").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/services").authenticated()
 
-                // 3. ADMIN ONLY ACCESS
-                // Product Management (Add/Update/Delete)
-                .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
-                
-                // Inventory & Accessory Management
-                .requestMatchers(HttpMethod.POST, "/api/accessories/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/accessories/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/accessories/**").hasRole("ADMIN")
-
-                // Customer & Order Management
-                .requestMatchers("/api/customers/**").hasRole("ADMIN")
-                .requestMatchers("/api/orders").hasRole("ADMIN")
-                .requestMatchers("/api/orders/{id}").hasRole("ADMIN")
-                .requestMatchers("/api/orders/report/**").hasRole("ADMIN")
-
-                // Claims & Service Management
-                .requestMatchers("/api/claims/**").hasRole("ADMIN")
+                // 3. ADMIN ONLY
+                .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
+                .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/services/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/services/**").hasRole("ADMIN")
+             // Inside authorizeHttpRequests
+                .requestMatchers("/api/admin/dashboard/**").hasRole("ADMIN")
                 
-                // Warranty Registration
-                .requestMatchers("/api/warranties/create/**").hasRole("ADMIN")
-
-                // 4. CATCH-ALL
                 .anyRequest().authenticated()
             );
 
