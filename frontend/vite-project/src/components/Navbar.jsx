@@ -4,12 +4,22 @@ import { Battery, Package, ShieldCheck, Wrench, Home, LayoutDashboard, Bell } fr
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const isLoggedIn = !!localStorage.getItem('token');
+  const isLoggedIn = !!localStorage.getItem('token'); 
   const role = localStorage.getItem('role');
 
   const handleLogout = () => {
     localStorage.clear();
     navigate('/auth');
+  };
+
+  // Guard: Redirects unauthenticated users to Login when clicking Catalog
+  const handleCatalogGuard = (e) => {
+    e.preventDefault();
+    if (isLoggedIn) {
+      navigate('/catalog');
+    } else {
+      navigate('/auth'); 
+    }
   };
 
   return (
@@ -33,23 +43,29 @@ const Navbar = () => {
           {/* Navigation Links */}
           <div className="hidden md:flex items-center gap-2 lg:gap-6">
             <NavLink to="/" icon={<Home size={18} />} label="Home" />
-            <NavLink to="/catalog" icon={<Package size={18} />} label="Catalog" />
+            
+            {/* Protected Catalog Link */}
+            <button 
+              onClick={handleCatalogGuard}
+              className="flex items-center gap-2 text-slate-300 font-bold hover:text-yellow-500 transition-all px-3 py-2 rounded-md hover:bg-slate-800"
+            >
+              <Package size={18} /> Catalog
+            </button>
+
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
             
-            {/* DASHBOARD: Shows only for ADMIN */}
-            {isLoggedIn && role === 'ADMIN' && (
-              <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            )}
+            {/* Dashboard: Visible to all */}
+            <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
 
-            {/* NOTIFICATION BELL */}
+            {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
               <Bell size={22} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-900"></span>
             </button>
           </div>
 
-          {/* Login/Logout Button */}
+          {/* Login/Logout Action */}
           <div className="flex items-center">
             {isLoggedIn ? (
               <button 

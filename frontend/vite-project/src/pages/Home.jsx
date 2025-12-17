@@ -1,6 +1,10 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
+
 import banner from '../assets/banner.png';
+
+import { useNavigate } from 'react-router-dom';
+
 import { 
   ArrowRight, Zap, Shield, Droplets, 
   Clock, Instagram, Twitter, Star, Quote 
@@ -16,6 +20,17 @@ const Home = () => {
         { name: "OKAYA", color: "text-red-700" },
         { name: "MICROTEK", color: "text-slate-900" }
     ];
+    const navigate = useNavigate();
+    const isLoggedIn = !!localStorage.getItem('token'); // Check if token exists
+
+    const handleCatalogClick = () => {
+        if (isLoggedIn) {
+            navigate('/catalog');
+        } else {
+            // Redirect to auth page if not logged in
+            navigate('/auth'); 
+        }
+    };
 
     return (
         <div className="min-h-screen bg-white pt-20">
@@ -37,13 +52,17 @@ const Home = () => {
                             Explore lead-acid batteries for all vehicles and inverters. From Amaron to Exide, we provide verified warranties and expert maintenance.
                         </p>
                         <div className="flex flex-wrap gap-4 pt-4">
-                            <Link to="/catalog" className="px-10 py-5 bg-gray-900 text-white rounded-2xl font-bold text-lg hover:shadow-2xl transition hover:-translate-y-1 flex items-center gap-2">
-                                Explore Catalog <ArrowRight size={20} />
-                            </Link>
+                            <button 
+                onClick={handleCatalogClick}
+                className="px-10 py-5 bg-gray-900 text-white rounded-2xl font-bold text-lg hover:shadow-2xl transition hover:-translate-y-1 flex items-center gap-2"
+            >
+                Explore Catalog <ArrowRight size={20} />
+            </button>
                             <Link to="/services" className="px-10 py-5 bg-white text-gray-900 border-2 border-gray-200 rounded-2xl font-bold text-lg hover:border-yellow-400 transition">
                                 Book a Service
                             </Link>
                         </div>
+                        
                     </div>
 
                     <div className="lg:w-1/2 relative">

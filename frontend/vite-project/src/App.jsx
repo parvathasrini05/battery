@@ -2,7 +2,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Auth from './pages/Auth';
 import Catalog from './pages/Catalog';
 import Home from './pages/Home';
+
 import MainLayout from './components/MainLayout';
+
 
 // Mock component for pages we haven't built yet
 const Placeholder = ({ title }) => <div className="p-10 text-center text-2xl font-bold">{title} Page Coming Soon</div>;
