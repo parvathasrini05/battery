@@ -1,11 +1,26 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Battery, Package, ShieldCheck, Wrench, LogIn, Home, LayoutDashboard, Bell } from 'lucide-react';
+import { Battery, Package, ShieldCheck, Wrench, Home, LayoutDashboard, Bell } from 'lucide-react';
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const isLoggedIn = !!localStorage.getItem('token');
+  const isLoggedIn = !!localStorage.getItem('token'); 
   const role = localStorage.getItem('role');
+
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate('/auth');
+  };
+
+  // Guard: Redirects unauthenticated users to Login when clicking Catalog
+  const handleCatalogGuard = (e) => {
+    e.preventDefault();
+    if (isLoggedIn) {
+      navigate('/catalog');
+    } else {
+      navigate('/auth'); 
+    }
+  };
 
   return (
     <nav className="fixed top-0 w-full z-50 bg-slate-900 border-b border-slate-800 shadow-2xl">
@@ -25,27 +40,33 @@ const Navbar = () => {
           {/* Navigation Links */}
           <div className="hidden md:flex items-center gap-6">
             <NavLink to="/" icon={<Home size={18} />} label="Home" />
-            <NavLink to="/catalog" icon={<Package size={18} />} label="Catalog" />
+            
+            {/* Protected Catalog Link */}
+            <button 
+              onClick={handleCatalogGuard}
+              className="flex items-center gap-2 text-slate-300 font-bold hover:text-yellow-500 transition-all px-3 py-2 rounded-md hover:bg-slate-800"
+            >
+              <Package size={18} /> Catalog
+            </button>
+
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
             
-            {/* DASHBOARD: Shows only for ADMIN */}
+            {/* Dashboard: Visible to all */}
             <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
 
- 
-
-            {/* NOTIFICATION BELL */}
+            {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
               <Bell size={22} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-900"></span>
             </button>
           </div>
 
-          {/* Login/Logout Button */}
+          {/* Login/Logout Action */}
           <div className="flex items-center">
             {isLoggedIn ? (
               <button 
-                onClick={() => { localStorage.clear(); navigate('/auth'); }}
+                onClick={handleLogout}
                 className="bg-red-500/10 text-red-500 border border-red-500/20 px-6 py-2 rounded-lg font-bold hover:bg-red-500 hover:text-white transition-all"
               >
                 Logout
