@@ -1,72 +1,69 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Zap, Bell, LogOut, LayoutDashboard, Battery, Settings } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Battery, Package, ShieldCheck, Wrench, LogIn, User, Bell } from 'lucide-react';
 
 const Navbar = () => {
-    const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const isLoggedIn = !!localStorage.getItem('token');
+  const role = localStorage.getItem('role');
 
-    if (!user) return null; // Don't show navbar on Login/Register pages
-
-    return (
-        <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 px-6 py-4">
-            <div className="max-w-7xl mx-auto flex justify-between items-center">
-                {/* Logo Section */}
-                <Link to={user.role === 'ADMIN' ? '/admin' : '/catalog'} className="flex items-center gap-2 group">
-                    <div className="bg-orange-600 p-2 rounded-lg group-hover:rotate-12 transition-transform">
-                        <Zap className="text-white fill-white" size={24} />
-                    </div>
-                    <span className="text-2xl font-black bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                        SUNPOWER
-                    </span>
-                </Link>
-
-                {/* Navigation Links */}
-                <div className="flex items-center gap-8">
-                    {user.role === 'ADMIN' ? (
-                        <>
-                            <NavLink to="/admin" icon={<LayoutDashboard size={18}/>} label="Dashboard" />
-                            <NavLink to="/admin/services" icon={<Settings size={18}/>} label="Service Requests" />
-                        </>
-                    ) : (
-                        <>
-                            <NavLink to="/catalog" icon={<Battery size={18}/>} label="Batteries" />
-                            <NavLink to="/services" icon={<Settings size={18}/>} label="Request Service" />
-                        </>
-                    )}
-                </div>
-
-                {/* Profile & Notifications */}
-                <div className="flex items-center gap-6">
-                    <div className="relative cursor-pointer hover:bg-gray-100 p-2 rounded-full transition-colors group">
-                        <Bell size={22} className="text-gray-600 group-hover:text-orange-600" />
-                        <span className="absolute top-1.5 right-1.5 w-3 h-3 bg-red-500 border-2 border-white rounded-full"></span>
-                    </div>
-
-                    <div className="flex items-center gap-4 pl-4 border-l border-gray-200">
-                        <div className="text-right hidden sm:block">
-                            <p className="text-sm font-bold text-gray-800">{user.username}</p>
-                            <p className="text-xs text-orange-600 font-medium">{user.role}</p>
-                        </div>
-                        <button 
-                            onClick={logout}
-                            className="bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 p-2.5 rounded-xl transition-all"
-                        >
-                            <LogOut size={20} />
-                        </button>
-                    </div>
-                </div>
+  return (
+    <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 transition-all duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-20 items-center">
+          
+          {/* Logo Section */}
+          <Link to="/" className="flex items-center gap-2 group">
+            <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-xl shadow-lg group-hover:rotate-12 transition-transform">
+              <Battery className="text-white" size={26} />
             </div>
-        </nav>
-    );
+            <span className="text-2xl font-black tracking-tighter text-gray-900">
+              SUN<span className="text-yellow-500">POWER</span>
+            </span>
+          </Link>
+
+          {/* Navigation Links */}
+          <div className="hidden md:flex items-center gap-10">
+            <NavLink to="/catalog" icon={<Package size={18} />} label="Catalog" />
+            <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
+            <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
+          </div>
+
+          {/* Action Section */}
+          <div className="flex items-center gap-4">
+            {isLoggedIn ? (
+              <div className="flex items-center gap-4">
+                <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-full relative">
+                  <Bell size={22} />
+                  <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <Link 
+                  to={role === 'ADMIN' ? "/admin" : "/dashboard"} 
+                  className="flex items-center gap-2 bg-gray-900 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-gray-800 transition"
+                >
+                  <User size={18} /> Profile
+                </Link>
+              </div>
+            ) : (
+              <Link 
+                to="/auth" 
+                className="flex items-center gap-2 bg-yellow-500 text-white px-6 py-2.5 rounded-full font-bold shadow-lg shadow-yellow-500/30 hover:bg-yellow-600 hover:scale-105 transition active:scale-95"
+              >
+                <LogIn size={18} /> Login
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
 };
 
-// Helper Sub-component for clean NavLinks
 const NavLink = ({ to, icon, label }) => (
-    <Link to={to} className="flex items-center gap-2 text-gray-600 hover:text-orange-600 font-semibold transition-colors">
-        {icon}
-        <span>{label}</span>
-    </Link>
+  <Link to={to} className="flex items-center gap-2 text-gray-600 font-semibold hover:text-yellow-600 transition-colors relative group">
+    {icon} {label}
+    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-yellow-500 transition-all group-hover:w-full"></span>
+  </Link>
 );
 
 export default Navbar;
