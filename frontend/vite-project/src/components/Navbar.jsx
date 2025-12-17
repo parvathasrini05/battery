@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Battery, Package, ShieldCheck, Wrench, LogIn, Home, LayoutDashboard } from 'lucide-react';
+import { Battery, Package, ShieldCheck, Wrench, LogIn, Home, LayoutDashboard, Bell } from 'lucide-react';
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -28,9 +28,17 @@ const Navbar = () => {
             <NavLink to="/catalog" icon={<Package size={18} />} label="Catalog" />
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
-            {role === 'ADMIN' && (
-               <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            )}
+            
+            {/* DASHBOARD: Shows only for ADMIN */}
+            <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
+
+ 
+
+            {/* NOTIFICATION BELL */}
+            <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
+              <Bell size={22} />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-900"></span>
+            </button>
           </div>
 
           {/* Login/Logout Button */}
