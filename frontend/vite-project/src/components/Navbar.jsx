@@ -6,6 +6,18 @@ const Navbar = () => {
   const navigate = useNavigate();
   const isLoggedIn = !!localStorage.getItem('token'); 
   const role = localStorage.getItem('role');
+  
+  const handleDashboardClick = (e) => {
+    e.preventDefault();
+    if (!isLoggedIn) {
+      navigate('/auth');
+    } else if (role === 'ADMIN') {
+      navigate('/admin'); // Admin goes to Dashboard
+    } else {
+      // CUSTOMER gets "Access Denied" via redirect to a specific error page
+      navigate('/access-denied'); 
+    }
+  };
 
   const handleLogout = () => {
     localStorage.clear();
@@ -57,6 +69,12 @@ const Navbar = () => {
             
             {/* Dashboard: Visible to all */}
             <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
+            <button 
+      onClick={handleDashboardClick}
+      className="flex items-center gap-2 text-slate-300 font-bold hover:text-yellow-500 transition-all px-3 py-2 rounded-md hover:bg-slate-800"
+    >
+      <LayoutDashboard size={18} /> Dashboard
+    </button>
 
             {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
