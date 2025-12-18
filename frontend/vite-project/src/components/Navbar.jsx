@@ -50,14 +50,7 @@ const Navbar = () => {
 
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
-            
-            {/* DASHBOARD LOGIC: 
-                Shows only if logged in AND role is ADMIN or ROLE_ADMIN
-                (Handles both Spring Security naming conventions)
-            */}
-            {isLoggedIn && (role === 'ADMIN' || role === 'ROLE_ADMIN') && (
-              <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            )}
+          
 
             {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
