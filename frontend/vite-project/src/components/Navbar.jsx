@@ -7,6 +7,9 @@ const Navbar = () => {
   const isLoggedIn = !!localStorage.getItem('token'); 
   const role = localStorage.getItem('role');
   
+  // Logic to determine if user is Admin
+  const isAdmin = role === 'ADMIN' || role === 'ROLE_ADMIN';
+
   const handleLogout = () => {
     localStorage.clear();
     // Using window.location.href ensures a total state reset
@@ -48,9 +51,14 @@ const Navbar = () => {
               <Package size={18} /> Catalog
             </button>
 
+            
+
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
-          
+            {/* DASHBOARD: Visible only to logged-in Admins, points to admin-hub */}
+            {isLoggedIn && isAdmin && (
+              <NavLink to="/admin-hub" icon={<LayoutDashboard size={18} />} label="Dashboard" />
+            )}
 
             {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
@@ -64,7 +72,7 @@ const Navbar = () => {
             {isLoggedIn ? (
               <button 
                 onClick={handleLogout}
-                className="bg-red-500/10 text-red-500 border border-red-500/20 px-6 py-2 rounded-lg font-bold hover:bg-red-500 hover:text-white transition-all"
+                className="bg-red-500/10 text-red-500 border border-red-500/20 px-6 py-2 rounded-lg font-bold hover:bg-red-50 hover:text-white transition-all"
               >
                 Logout
               </button>

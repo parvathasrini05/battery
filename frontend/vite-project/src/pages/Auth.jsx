@@ -30,7 +30,7 @@ const Auth = () => {
         // Checks if the role is exactly 'ADMIN' or the Spring default 'ROLE_ADMIN'
         if (res.data.role === 'ADMIN' || res.data.role === 'ROLE_ADMIN') {
           // Redirect Admin directly to the dedicated Admin Control Hub
-          window.location.href = '/admin-hub'; 
+          window.location.href = '/'; 
         } else {
           // Redirect regular Customers to the product catalog
           window.location.href = '/catalog';
