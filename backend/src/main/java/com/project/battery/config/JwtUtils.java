@@ -10,19 +10,22 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    private static final String SECRET_KEY = "12345678901234567890123456789012"; // use at least 32 chars
+    private static final String SECRET_KEY =
+            "12345678901234567890123456789012"; // 32+ chars
+
+    private static final long EXPIRATION_TIME = 1000 * 60 * 60; // 1 hour
 
     private Key getSignKey() {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     }
 
-    // ✅ Generate JWT Token
-    public String generateToken(String username) {
-        long expirationTime = 1000 * 60 * 60; // 1 hour
+    // ✅ Generate JWT Token WITH ROLE
+    public String generateToken(String username, String role) {
         return Jwts.builder()
                 .setSubject(username)
+                .claim("role", role) // 🔥 IMPORTANT
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(getSignKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -32,18 +35,24 @@ public class JwtUtils {
         return extractAllClaims(token).getSubject();
     }
 
+    // ✅ Extract role
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
+    }
+
     // ✅ Validate token
     public boolean validateToken(String token, String username) {
-        final String extractedUsername = extractUsername(token);
-        return (extractedUsername.equals(username) && !isTokenExpired(token));
+        return extractUsername(token).equals(username) && !isTokenExpired(token);
     }
 
-    // ✅ Check if token expired
+    // ✅ Check expiry
     private boolean isTokenExpired(String token) {
-        return extractAllClaims(token).getExpiration().before(new Date());
+        return extractAllClaims(token)
+                .getExpiration()
+                .before(new Date());
     }
 
-    // ✅ Extract claims safely
+    // ✅ Extract claims
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())

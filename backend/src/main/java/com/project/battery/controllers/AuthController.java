@@ -1,14 +1,13 @@
 package com.project.battery.controllers;
 
-import com.project.battery.models.User;
-import com.project.battery.services.UserService;
 import com.project.battery.config.JwtUtils;
+import com.project.battery.models.User;
 import com.project.battery.repositories.UserRepository;
+import com.project.battery.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,9 +23,9 @@ public class AuthController {
     private final UserService userService;
     private final UserRepository userRepository;
 
-    public AuthController(AuthenticationManager authenticationManager, 
-                          JwtUtils jwtUtils, 
-                          UserService userService, 
+    public AuthController(AuthenticationManager authenticationManager,
+                          JwtUtils jwtUtils,
+                          UserService userService,
                           UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtUtils = jwtUtils;
@@ -34,42 +33,69 @@ public class AuthController {
         this.userRepository = userRepository;
     }
 
+    // =========================
+    // REGISTER (USERS ONLY)
+    // =========================
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
         try {
-            // 1. Register new user
             User savedUser = userService.saveUser(user);
             return ResponseEntity.ok(savedUser);
         } catch (RuntimeException e) {
-            // 4. Returns message "already registered" if email exists
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", e.getMessage()));
         }
     }
 
+    // =========================
+    // LOGIN (ADMIN + USERS)
+    // =========================
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {
+
         String email = request.get("email");
         String password = request.get("password");
 
-        // 2. & 3. Authenticate and allow login any time
-        Authentication authentication = authenticationManager.authenticate(
+        // -------------------------------------------------
+        // ✅ ADMIN LOGIN (HARDCODED - ONLY ONE ADMIN)
+        // -------------------------------------------------
+        if ("adminsunpower@gmail.com".equals(email) && "admin123".equals(password)) {
+
+            String role = "ADMIN";
+            String token = jwtUtils.generateToken(email, role);
+
+            return Map.of(
+                    "token", token,
+                    "username", "Admin",
+                    "email", email,
+                    "role", role
+            );
+        }
+
+        // -------------------------------------------------
+        // ✅ NORMAL USER LOGIN (DATABASE)
+        // -------------------------------------------------
+        authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password)
         );
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found: " + email));
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        String token = jwtUtils.generateToken(email);
+        String token = jwtUtils.generateToken(user.getEmail(), "CUSTOMER");
 
         return Map.of(
                 "token", token,
-                "email", user.getEmail(),
                 "username", user.getUsername(),
-                "role", user.getRole(), 
-                "message", "Login successful"
+                "email", user.getEmail(),
+                "role", "CUSTOMER"
         );
     }
 
+    // =========================
+    // ADMIN / DEBUG APIs
+    // =========================
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
