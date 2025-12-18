@@ -4,6 +4,8 @@ import com.project.battery.models.User;
 import com.project.battery.services.UserService;
 import com.project.battery.config.JwtUtils;
 import com.project.battery.repositories.UserRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,7 +24,6 @@ public class AuthController {
     private final UserService userService;
     private final UserRepository userRepository;
 
-    // ✅ Constructor Injection (Preferred over @Autowired)
     public AuthController(AuthenticationManager authenticationManager, 
                           JwtUtils jwtUtils, 
                           UserService userService, 
@@ -33,58 +34,47 @@ public class AuthController {
         this.userRepository = userRepository;
     }
 
-    /**
-     * ✅ Register new user
-     * The role is defaulted to "CUSTOMER" inside UserService.saveUser()
-     */
     @PostMapping("/register")
-    public User register(@RequestBody User user) {
-        return userService.saveUser(user);
+    public ResponseEntity<?> register(@RequestBody User user) {
+        try {
+            // 1. Register new user
+            User savedUser = userService.saveUser(user);
+            return ResponseEntity.ok(savedUser);
+        } catch (RuntimeException e) {
+            // 4. Returns message "already registered" if email exists
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+        }
     }
 
-    /**
-     * ✅ Login & generate JWT
-     * UPDATED: Now returns the Role and Username to the frontend.
-     */
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {
         String email = request.get("email");
         String password = request.get("password");
 
-        // 1. Authenticate the user
+        // 2. & 3. Authenticate and allow login any time
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password)
         );
 
-        // 2. Fetch user from DB to get their assigned Role
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
 
-        // 3. Generate Token
         String token = jwtUtils.generateToken(email);
 
-        // 4. Return comprehensive response for the frontend
         return Map.of(
                 "token", token,
                 "email", user.getEmail(),
                 "username", user.getUsername(),
-                "role", user.getRole(), // Used by frontend for conditional routing
+                "role", user.getRole(), 
                 "message", "Login successful"
         );
     }
 
-    /**
-     * ✅ Get all users (ADMIN only)
-     * Access control is handled in SecurityConfig.
-     */
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userService.getAllUsers();
     }
 
-    /**
-     * ✅ Delete user (ADMIN only)
-     */
     @DeleteMapping("/users/{id}")
     public void deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);

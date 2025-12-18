@@ -22,14 +22,22 @@ public class UserService implements UserDetailsService {
 
     // ✅ Save user - MODIFIED to set default role
     public User saveUser(User user) {
-        // Set default role if not provided (essential for customer registration)
+        // 4. Check if email already exists in the database
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            throw new RuntimeException("You are already registered. Please login instead.");
+        }
+
+        // 1. Set default role if not provided
         if (user.getRole() == null || user.getRole().isEmpty()) {
             user.setRole("CUSTOMER"); 
         }
+        
         // Encode the password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
+        // Encode the password before saving
+        
 
     // ✅ Get all users
     public List<User> getAllUsers() {
