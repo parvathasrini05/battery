@@ -80,7 +80,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/services/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/dashboard/**").hasRole("ADMIN")
-                
+               
                 .anyRequest().authenticated()
             );
 

@@ -7,24 +7,12 @@ const Navbar = () => {
   const isLoggedIn = !!localStorage.getItem('token'); 
   const role = localStorage.getItem('role');
   
-  const handleDashboardClick = (e) => {
-    e.preventDefault();
-    if (!isLoggedIn) {
-      navigate('/auth');
-    } else if (role === 'ADMIN') {
-      navigate('/admin'); // Admin goes to Dashboard
-    } else {
-      // CUSTOMER gets "Access Denied" via redirect to a specific error page
-      navigate('/access-denied'); 
-    }
-  };
-
   const handleLogout = () => {
     localStorage.clear();
-    navigate('/auth');
+    // Using window.location.href ensures a total state reset
+    window.location.href = '/auth';
   };
 
-  // Guard: Redirects unauthenticated users to Login when clicking Catalog
   const handleCatalogGuard = (e) => {
     e.preventDefault();
     if (isLoggedIn) {
@@ -35,9 +23,6 @@ const Navbar = () => {
   };
 
   return (
-    /* z-50: Standard height for Navbar.
-       h-20: Fixed height matching the padding-top (pt-24) in Catalog.jsx.
-    */
     <nav className="fixed top-0 w-full z-50 bg-slate-900 border-b border-slate-800 shadow-2xl h-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex justify-between h-full items-center">
@@ -56,7 +41,6 @@ const Navbar = () => {
           <div className="hidden md:flex items-center gap-2 lg:gap-6">
             <NavLink to="/" icon={<Home size={18} />} label="Home" />
             
-            {/* Protected Catalog Link */}
             <button 
               onClick={handleCatalogGuard}
               className="flex items-center gap-2 text-slate-300 font-bold hover:text-yellow-500 transition-all px-3 py-2 rounded-md hover:bg-slate-800"
@@ -67,14 +51,13 @@ const Navbar = () => {
             <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
             <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
             
-            {/* Dashboard: Visible to all */}
-            <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            <button 
-      onClick={handleDashboardClick}
-      className="flex items-center gap-2 text-slate-300 font-bold hover:text-yellow-500 transition-all px-3 py-2 rounded-md hover:bg-slate-800"
-    >
-      <LayoutDashboard size={18} /> Dashboard
-    </button>
+            {/* DASHBOARD LOGIC: 
+                Shows only if logged in AND role is ADMIN or ROLE_ADMIN
+                (Handles both Spring Security naming conventions)
+            */}
+            {isLoggedIn && (role === 'ADMIN' || role === 'ROLE_ADMIN') && (
+              <NavLink to="/admin" icon={<LayoutDashboard size={18} />} label="Dashboard" />
+            )}
 
             {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">
