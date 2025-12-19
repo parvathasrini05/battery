@@ -48,9 +48,18 @@ public class UserService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email)
-            throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
+        // 1. Check for Hardcoded Admin (Bypasses Database)
+        if ("adminsunpower@gmail.com".equals(email)) {
+            return new org.springframework.security.core.userdetails.User(
+                    "adminsunpower@gmail.com",
+                    passwordEncoder.encode("admin123"), // Encodes hardcoded pass for security comparison
+                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN"))
+            );
+        }
+
+        // 2. Existing Database logic for Customers
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found with email: " + email));

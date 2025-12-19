@@ -29,7 +29,7 @@ const InventoryControl = () => {
   const fetchInventory = async () => {
     try {
       // FULL-STACK: Calls @GetMapping public List<Product> getAllProducts()
-      const res = await api.get('/api/products');
+      const res = await api.get('/products');
       setProducts(res.data);
     } catch (err) {
       console.error("Fetch failed", err);
@@ -58,7 +58,7 @@ const InventoryControl = () => {
     };
 
     // FULL-STACK: Calls @PostMapping in ProductController
-    await api.post('/api/products', productPayload);
+    await api.post('/products', productPayload);
     
     setMessage({ 
       type: 'success', 
@@ -87,7 +87,7 @@ const InventoryControl = () => {
     if (window.confirm("Discontinue this product? This will remove it from the Catalog.")) {
       try {
         // FULL-STACK: Calls @DeleteMapping public void deleteProduct()
-        await api.delete(`/api/products/${id}`);
+        await api.delete(`/products/${id}`);
         fetchInventory();
       } catch (err) {
         alert("Error removing product from database.");

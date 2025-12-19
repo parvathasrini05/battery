@@ -1,16 +1,18 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://localhost:8080/api', // Matches your Spring Boot port
+    baseURL: 'http://localhost:8080/api', 
 });
 
-// Automatically attach JWT token to every request
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
-    if (token) {
+    // Ensure token exists and is not the string "null" or "undefined"
+    if (token && token !== 'null' && token !== 'undefined') {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
+}, (error) => {
+    return Promise.reject(error);
 });
 
 export default api;

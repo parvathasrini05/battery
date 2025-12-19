@@ -74,12 +74,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/services").authenticated()
 
                 // 3. ADMIN ONLY
-                .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/accessories/**").hasRole("ADMIN")
-                .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/services/**").hasRole("ADMIN")
-                .requestMatchers("/api/admin/dashboard/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/services/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers("/api/admin/dashboard/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                
                 .anyRequest().authenticated()
             );
