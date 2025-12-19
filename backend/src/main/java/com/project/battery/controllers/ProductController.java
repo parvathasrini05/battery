@@ -57,10 +57,12 @@ public class ProductController {
         return productService.saveProduct(product);
     }
     
-    @PutMapping("/{id}") // ADMIN: Update product/stock details
+    @PutMapping("/{id}")
     public Product updateProduct(@PathVariable Long id, @RequestBody Product product) {
-        return productService.saveProduct(product); // Reusing save for update capability
+        product.setId(id); // 🔑 THIS LINE FIXES EVERYTHING
+        return productService.saveProduct(product);
     }
+
 
     @DeleteMapping("/{id}") // ADMIN: Delete product
     public void deleteProduct(@PathVariable Long id) {
