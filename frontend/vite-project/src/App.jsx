@@ -5,7 +5,9 @@ import Catalog from './pages/Catalog';
 import Home from './pages/Home';
 import Navbar from './components/Navbar';
 import AdminHub from './pages/AdminHub';
-import ServiceBooking from './pages/ServiceBooking'; // The new Command Center
+import ServiceBooking from './pages/ServiceBooking';
+import WarrantyRegister from './pages/WarrantyRegister';
+import ClaimProcessing from './pages/ClaimProcessing'; // The new Command Center
 
 const userRole = localStorage.getItem('role');
 const isAdmin = userRole === 'ADMIN' || userRole === 'ROLE_ADMIN';
@@ -56,8 +58,8 @@ function App() {
               
               {/* Admin Hub Sub-Modules */}
               <Route path="/admin/inventory" element={<Placeholder title="Inventory Management" />} />
-              <Route path="/admin/warranty-register" element={<Placeholder title="Register Warranty" />} />
-              <Route path="/admin/claims" element={<Placeholder title="Claims Processor" />} />
+             <Route path="/admin/warranty-register" element={<WarrantyRegister />} />
+              <Route path="/admin/claims" element={<ClaimProcessing />} />
               <Route path="/admin/service-queue" element={<Placeholder title="Service Queue Management" />} />
             </>
           )}
