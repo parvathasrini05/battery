@@ -14,7 +14,7 @@ const AdminHub = () => {
   // Modules based on the Admin feature list
   const adminModules = [
     { 
-      label: 'Inventory Control', 
+      label: 'Inventory and Accessory Control', 
       icon: <Package size={32} />, 
       path: '/admin/inventory', 
       desc: 'Add new products, update stock levels, or delete items.',
