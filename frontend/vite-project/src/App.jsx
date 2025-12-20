@@ -9,7 +9,8 @@ import InventoryControl from './pages/InventoryControl';
 import ServiceBooking from './pages/ServiceBooking';
 import WarrantyRegister from './pages/WarrantyRegister';
 import ClaimProcessing from './pages/ClaimProcessing'; 
-import ServiceQueue from './pages/ServiceQueue';// The new Command Center
+import ServiceQueue from './pages/ServiceQueue';
+import AdminOrders from './pages/AdminOrders';
 
 const userRole = localStorage.getItem('role');
 const isAdmin = userRole === 'ADMIN' || userRole === 'ROLE_ADMIN';
@@ -49,6 +50,7 @@ function App() {
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/services" element={<ServiceBooking />} />
           <Route path="/warranty-check" element={<Placeholder title="Warranty Status" />} />
+          
 
           {/* --- ADMIN ONLY ROUTES (Step 4 Implementation) --- 
               Only accessible if role is exactly ADMIN 
@@ -64,6 +66,7 @@ function App() {
              <Route path="/admin/warranty-register" element={<WarrantyRegister />} />
               <Route path="/admin/claims" element={<ClaimProcessing />} />
              <Route path="/admin/service-queue" element={<ServiceQueue />} />
+             <Route path="/admin/orders" element={<AdminOrders />} />
             </>
           )}
 
