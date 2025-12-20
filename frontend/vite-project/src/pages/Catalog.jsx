@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // Added for navigation
 import api from '../api/axiosConfig';
 import ProductCard from '../components/ProductCard';
 import { Search, Filter, Package, Droplets, X, ChevronDown, Loader2 } from 'lucide-react';
 
 const Catalog = () => {
+    const navigate = useNavigate(); // Initialize the navigate hook
     const [products, setProducts] = useState([]);
     const [accessories, setAccessories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -36,6 +38,11 @@ const Catalog = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    // Handler to redirect to Inventory Control page
+    const redirectToInventory = () => {
+        navigate('/admin/inventory'); // Ensure this matches your route path for InventoryControl
     };
 
     const handleChecklist = (category, value) => {
@@ -83,23 +90,14 @@ const Catalog = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-x-hidden">
-            
-            {/* MAIN CONTENT AREA 
-                pt-32: Safety gap below the navbar
-                mt-4: Extra breathing room
-            */}
             <main className="flex-1 p-6 md:p-10 pt-32 mt-4 max-w-7xl mx-auto w-full">
                 
-                {/* Header Container: Heading, Filter, and Search Bar */}
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                    
                     <div className="flex items-center gap-4 flex-wrap">
                         <h2 className="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
                             <Package className="text-yellow-500" size={32} /> 
                             Lead-Acid Batteries
                         </h2>
-                        
-                        {/* Filter Trigger Button */}
                         <button 
                             onClick={() => setIsSidebarOpen(true)}
                             className="flex items-center gap-2 bg-slate-50 border-2 border-slate-200 px-6 py-2.5 rounded-full hover:border-yellow-500 hover:text-yellow-600 transition-all font-bold text-slate-700 shadow-sm"
@@ -109,7 +107,6 @@ const Catalog = () => {
                         </button>
                     </div>
 
-                    {/* Search Bar - Positioned on the right */}
                     <div className="relative w-full lg:w-96 group">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-yellow-500 transition-colors" size={20} />
                         <input 
@@ -121,18 +118,23 @@ const Catalog = () => {
                     </div>
                 </div>
 
-                {/* --- Grid for Batteries --- */}
                 {loading ? (
                     <div className="flex justify-center py-24"><Loader2 className="animate-spin text-yellow-500 w-12 h-12" /></div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {filteredProducts.map((item, idx) => (
-                            <ProductCard key={item.id || idx} item={item} type="battery" onUpdate={loadData} />
+                            <ProductCard 
+                                key={item.id || idx} 
+                                item={item} 
+                                type="battery" 
+                                onUpdate={loadData} 
+                                onEditClick={redirectToInventory} // Passing the redirect function
+                                onDeleteClick={redirectToInventory} // Passing the redirect function
+                            />
                         ))}
                     </div>
                 )}
 
-                {/* --- Accessories Section --- */}
                 <div className="mt-20 mb-10 border-t pt-16">
                     <h2 className="text-3xl font-black text-gray-900 flex items-center gap-3 mb-8">
                         <Droplets className="text-blue-500" size={32} /> Accessories & Maintenance
@@ -140,7 +142,14 @@ const Catalog = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {accessories.length > 0 ? (
                             accessories.map((item, idx) => (
-                                <ProductCard key={item.id || idx} item={item} type="accessory" onUpdate={loadData} />
+                                <ProductCard 
+                                    key={item.id || idx} 
+                                    item={item} 
+                                    type="accessory" 
+                                    onUpdate={loadData} 
+                                    onEditClick={redirectToInventory} // Passing the redirect function
+                                    onDeleteClick={redirectToInventory} // Passing the redirect function
+                                />
                             ))
                         ) : (
                             <div className="col-span-full py-10 text-gray-400 italic">No accessories currently available in stock.</div>
@@ -149,9 +158,6 @@ const Catalog = () => {
                 </div>
             </main>
 
-            {/* --- RIGHT-SIDE SLIDING FILTER DRAWER --- */}
-            
-            {/* Backdrop: z-[100] ensures it sits above the navbar */}
             {isSidebarOpen && (
                 <div 
                     className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] transition-opacity duration-300"
@@ -159,9 +165,7 @@ const Catalog = () => {
                 />
             )}
 
-            {/* Sidebar Container: z-[110] ensures it sits above the backdrop */}
             <aside className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-[110] shadow-2xl transform transition-transform duration-500 ease-out p-8 flex flex-col ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-                
                 <div className="flex justify-between items-center mb-10">
                     <div className="flex items-center gap-3">
                         <Filter className="text-yellow-500" size={24} />

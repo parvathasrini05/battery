@@ -52,47 +52,53 @@ public class AuthController {
     // LOGIN (ADMIN + USERS)
     // =========================
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> request) {
+    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
 
         String email = request.get("email");
         String password = request.get("password");
 
-        // -------------------------------------------------
-        // ✅ ADMIN LOGIN (HARDCODED - ONLY ONE ADMIN)
-        // -------------------------------------------------
-        if ("adminsunpower@gmail.com".equals(email) && "admin123".equals(password)) {
+        try {
+            // -------------------------------------------------
+            // ✅ ADMIN LOGIN (HARDCODED)
+            // -------------------------------------------------
+            if ("adminsunpower@gmail.com".equals(email) && "admin123".equals(password)) {
+                String role = "ADMIN";
+                String token = jwtUtils.generateToken(email, role);
 
-            String role = "ADMIN";
-            String token = jwtUtils.generateToken(email, role);
-
-            return Map.of(
-                    "token", token,
-                    "username", "Admin",
-                    "email", email,
-                    "role", role
-            );
-        }
+                return ResponseEntity.ok(Map.of(
+                        "token", token,
+                        "id", 0, // Placeholder ID for Admin
+                        "username", "Admin",
+                        "email", email,
+                        "role", role
+                ));
+            }
 
         // -------------------------------------------------
         // ✅ NORMAL USER LOGIN (DATABASE)
         // -------------------------------------------------
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, password)
-        );
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, password)
+            );
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
 
-        String token = jwtUtils.generateToken(user.getEmail(), "CUSTOMER");
+            String token = jwtUtils.generateToken(user.getEmail(), "CUSTOMER");
 
-        return Map.of(
-                "token", token,
-                "username", user.getUsername(),
-                "email", user.getEmail(),
-                "role", "CUSTOMER"
-        );
+            return ResponseEntity.ok(Map.of(
+                    "token", token,
+                    "id", user.getId(), // ✅ Returning actual DB ID
+                    "username", user.getUsername(),
+                    "email", user.getEmail(),
+                    "role", "CUSTOMER"
+            ));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Invalid email or password"));
+        }
     }
-
     // =========================
     // ADMIN / DEBUG APIs
     // =========================

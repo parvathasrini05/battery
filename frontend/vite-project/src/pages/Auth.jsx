@@ -25,6 +25,8 @@ const Auth = () => {
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('role', res.data.role); 
         localStorage.setItem('username', res.data.username);
+        localStorage.setItem('userId', res.data.id);
+        
 
         // --- 2. UPDATED ADMIN REDIRECT LOGIC ---
         // Checks if the role is exactly 'ADMIN' or the Spring default 'ROLE_ADMIN'
