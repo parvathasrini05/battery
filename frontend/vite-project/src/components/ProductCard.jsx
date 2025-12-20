@@ -22,6 +22,7 @@ const ProductCard = ({ item, type, onUpdate, onEditClick, onDeleteClick }) => {
         e.preventDefault();
         const customerId = localStorage.getItem('userId');
         const token = localStorage.getItem('token'); // ✅ GET THE STORED TOKEN
+        
 
         if (!customerId || !token || customerId === 'undefined') {
             alert("Security Error: User ID not found. Please log out and log in again.");

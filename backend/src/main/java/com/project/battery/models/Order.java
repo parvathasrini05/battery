@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.math.BigDecimal; // Import for totalAmount
 
 @Entity
-@Data
+
 @Table(name = "orders")
 public class Order {
     @Id
@@ -14,8 +14,8 @@ public class Order {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
-    private Customer customer;
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private User customer;
 
     @ManyToOne
     @JoinColumn(name = "product_id", referencedColumnName = "id", nullable = false)
@@ -37,13 +37,14 @@ public class Order {
         return id;
     }
 
-    public Customer getCustomer() {
+    public User getCustomer() {
         return customer;
     }
 
-    public void setCustomer(Customer customer) {
+    public void setCustomer(User customer) {
         this.customer = customer;
     }
+
 
     // Fix 1: getProduct()
     public Product getProduct() {
