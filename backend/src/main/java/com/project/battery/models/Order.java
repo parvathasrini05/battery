@@ -27,7 +27,10 @@ public class Order {
     // These fields were causing the errors in OrderService:
     private BigDecimal totalAmount; 
     private String orderStatus; 
+
     private String shippingAddress; // ✅ ADD THIS
+
+
     private String contactNumber;
 
     // Constructor (optional, based on your previous code)
@@ -90,6 +93,7 @@ public class Order {
 
     public void setOrderStatus(String orderStatus) {
         this.orderStatus = orderStatus;
+        
     }
     public String getShippingAddress() {
         return shippingAddress;
@@ -106,4 +110,5 @@ public class Order {
     public void setContactNumber(String contactNumber) {
         this.contactNumber = contactNumber;
     }
+   
 }
