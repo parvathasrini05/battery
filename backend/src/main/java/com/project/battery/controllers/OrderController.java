@@ -62,7 +62,11 @@ public class OrderController {
         LocalDate end = LocalDate.parse(endDate);
         return orderService.generateSalesReport(start, end);
     }
-    
+ // Add this inside OrderController class
+    @GetMapping("/customer/{userId}")
+    public List<Order> getOrdersByCustomer(@PathVariable Long userId) {
+        return orderService.getOrdersByCustomerId(userId);
+    }
     /**
      * ADMIN: Calculates the total quantity sold for a specific product over a period.
      * Example: GET /api/orders/report/demand/1?startDate=2024-01-01&endDate=2024-01-31

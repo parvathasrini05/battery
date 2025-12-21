@@ -28,6 +28,9 @@ public class OrderService {
     }
 
     // --- CRUD Operations ---
+    public List<Order> getOrdersByCustomerId(Long userId) {
+        return orderRepository.findByCustomerId(userId);
+    }
     
     public List<Order> getAllOrders() { 
         return orderRepository.findAll(); 
