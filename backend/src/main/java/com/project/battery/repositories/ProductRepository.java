@@ -7,8 +7,6 @@ import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 	Optional<Product> findByName(String name);
-
-    
     // Inventory Alerts
     List<Product> findByStockLessThanEqual(int threshold);
 

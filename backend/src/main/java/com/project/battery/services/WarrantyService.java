@@ -62,7 +62,6 @@ public class WarrantyService {
 
         return warrantyRepository.save(warranty);
     }
-
     @Transactional
     public Warranty updateWarranty(Long id, Warranty updatedWarranty) {
         return warrantyRepository.findById(id).map(warranty -> {
@@ -73,7 +72,7 @@ public class WarrantyService {
             return warrantyRepository.save(warranty);
         }).orElseThrow(() -> new RuntimeException("Warranty not found with id: " + id));
     }
-    
+
     public void deleteWarranty(Long id) {
         warrantyRepository.deleteById(id);
     }

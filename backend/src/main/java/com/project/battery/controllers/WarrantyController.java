@@ -44,9 +44,9 @@ public class WarrantyController {
 
     @PutMapping("/{id}")
     public Warranty updateWarranty(@PathVariable Long id, @RequestBody Warranty updatedWarranty) {
-        // Ensure this call matches the method name and parameters in WarrantyService
         return warrantyService.updateWarranty(id, updatedWarranty);
     }
+
     @DeleteMapping("/{id}") // ADMIN: Delete warranty
     public void deleteWarranty(@PathVariable Long id) {
         warrantyService.deleteWarranty(id);
