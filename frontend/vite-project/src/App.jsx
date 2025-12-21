@@ -12,6 +12,7 @@ import ClaimProcessing from './pages/ClaimProcessing';
 import ServiceQueue from './pages/ServiceQueue';
 import AdminOrders from './pages/AdminOrders';
 import MyOrders from './pages/MyOrders';
+import WarrantyChecker from './components/WarrantyChecker';
 
 const userRole = localStorage.getItem('role');
 const isAdmin = userRole === 'ADMIN' || userRole === 'ROLE_ADMIN';
@@ -51,7 +52,7 @@ function App() {
           <Route path="/catalog" element={<Catalog />} />
           <Route path="/services" element={<ServiceBooking />} />
           <Route path="/my-orders" element={<MyOrders/>} />
-          <Route path="/warranty-check" element={<Placeholder title="Warranty Status" />} />
+         <Route path="/warranty-check" element={<WarrantyChecker />} />
           
 
           {/* --- ADMIN ONLY ROUTES (Step 4 Implementation) --- 

@@ -20,4 +20,5 @@ public interface WarrantyRepository extends JpaRepository<Warranty, Long> {
     List<Warranty> findByWarrantyEndAfter(LocalDate date);    
  // Finds warranties expiring within the next 30 days
     List<Warranty> findByWarrantyEndBetween(LocalDate startDate, LocalDate endDate);
+    List<Warranty> findByCustomerUserId(Long userId);
 }

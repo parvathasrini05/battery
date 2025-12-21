@@ -88,7 +88,10 @@ public class WarrantyService {
     }
     
     // --- PUBLIC ACCESS: Warranty Checker Logic ---
-
+    public List<Warranty> getWarrantiesByUserId(Long userId) {
+        // This fetches all warranties linked to the user's customer profile
+        return warrantyRepository.findByCustomerUserId(userId);
+    }
     /**
      * Checks the warranty status for the public-facing API using serial number and phone number.
      * Requires findBySerialNumberAndCustomerPhone in WarrantyRepository.

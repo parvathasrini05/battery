@@ -5,7 +5,9 @@ import com.project.battery.services.WarrantyService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
-import java.util.Map; // Used for the public checkWarranty response
+import java.util.Map; 
+import org.springframework.http.ResponseEntity; // ✅ Fixes Line 21 & 25
+// Used for the public checkWarranty response
 
 @RestController
 @RequestMapping("/api/warranties")
@@ -16,6 +18,13 @@ public class WarrantyController {
 
     public WarrantyController(WarrantyService warrantyService) {
         this.warrantyService = warrantyService;
+    }
+    @GetMapping("/my-warranties/{userId}")
+    public ResponseEntity<List<Warranty>> getMyWarranties(@PathVariable Long userId) {
+        // 1. Find all warranties for the User ID
+        // 2. Return them to the React component above
+        List<Warranty> list = warrantyService.getWarrantiesByUserId(userId);
+        return ResponseEntity.ok(list);
     }
 
     // --- ADMIN ACCESS (CRUD Operations) ---

@@ -11,8 +11,9 @@ public class Warranty {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+   
     private String productName;
+    
     private String serialNumber;
     private LocalDate warrantyStart;
     private LocalDate warrantyEnd;
