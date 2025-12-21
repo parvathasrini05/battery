@@ -58,10 +58,7 @@ const Navbar = () => {
             {isLoggedIn && !isAdmin && (
   <NavLink to="/my-orders" icon={<Package size={18} />} label="My Orders" />
 )}
-            {/* DASHBOARD: Visible only to logged-in Admins, points to admin-hub */}
-            {isLoggedIn && isAdmin && (
-              <NavLink to="/admin-hub" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-            )}
+            
 
             {/* DASHBOARD & ORDERS: Visible only to logged-in Admins */}
 {isLoggedIn && isAdmin && (

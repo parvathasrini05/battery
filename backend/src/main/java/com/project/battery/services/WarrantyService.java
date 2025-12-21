@@ -38,40 +38,29 @@ public class WarrantyService {
     }
 
     @Transactional
-    public Warranty createWarranty(Long productId, Long customerId, Warranty warranty) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
-        Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+    public Warranty createWarrantyByName(String productName, String username, String serialNumber, String startDate) {
+        // 1. Resolve Product by Name
+        Product product = productRepository.findByName(productName)
+                .orElseThrow(() -> new RuntimeException("Product not found: " + productName));
 
+        // 2. Resolve Customer by Username
+        Customer customer = customerRepository.findByUserUsername(username)
+                .orElseThrow(() -> new RuntimeException("Customer not found: " + username));
+
+        // 3. Initialize and Map Warranty details
+        Warranty warranty = new Warranty();
         warranty.setProduct(product);
         warranty.setCustomer(customer);
+        warranty.setSerialNumber(serialNumber);
+        warranty.setWarrantyStart(LocalDate.parse(startDate));
         
-        // Auto-set start date if missing
-        if (warranty.getWarrantyStart() == null) {
-             warranty.setWarrantyStart(LocalDate.now());
-        }
-        
-        // Auto-calculate end date if product warranty duration is available
-        if (product.getWarrantyMonths() != null && warranty.getWarrantyEnd() == null) {
-            LocalDate endDate = warranty.getWarrantyStart().plusMonths(product.getWarrantyMonths());
-            warranty.setWarrantyEnd(endDate);
+        // 4. Set auto-calculated fields
+        if (product.getWarrantyMonths() != null) {
+            warranty.setWarrantyEnd(warranty.getWarrantyStart().plusMonths(product.getWarrantyMonths()));
             warranty.setProductName(product.getName());
         }
-        
-        return warrantyRepository.save(warranty);
-    }
 
-    public Warranty updateWarranty(Long id, Warranty updatedWarranty) {
-        return warrantyRepository.findById(id).map(warranty -> {
-            warranty.setSerialNumber(updatedWarranty.getSerialNumber());
-            warranty.setWarrantyStart(updatedWarranty.getWarrantyStart());
-            warranty.setWarrantyEnd(updatedWarranty.getWarrantyEnd());
-            
-            // You can add logic here to update customer/product if they are mutable
-            
-            return warrantyRepository.save(warranty);
-        }).orElseThrow(() -> new RuntimeException("Warranty not found"));
+        return warrantyRepository.save(warranty);
     }
 
     public void deleteWarranty(Long id) {

@@ -31,13 +31,15 @@ public class WarrantyController {
     }
 
     // ADMIN: Create warranty for specific product & customer
-    @PostMapping("/create/{productId}/{customerId}")
-    public Warranty createWarranty(
-            @PathVariable Long productId,
-            @PathVariable Long customerId,
-            @RequestBody Warranty warranty
-    ) {
-        return warrantyService.createWarranty(productId, customerId, warranty);
+    @PostMapping("/create-by-name")
+    public Warranty createWarrantyByName(@RequestBody Map<String, String> request) {
+        String productName = request.get("productName");
+        String customerName = request.get("customerName");
+        String serialNumber = request.get("serialNumber");
+        String startDate = request.get("warrantyStart");
+
+        // This calls a new service method to resolve names to entities
+        return warrantyService.createWarrantyByName(productName, customerName, serialNumber, startDate);
     }
 
     @PutMapping("/{id}") // ADMIN: Update warranty details

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axiosConfig';
+import { useNavigate } from 'react-router-dom'; // ✅ Added for redirection
 import { ShieldCheck, MapPin, Phone, Package, Calendar, User } from 'lucide-react';
 
 const AdminOrders = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate(); // ✅ Initialize navigation
 
     // ✅ Fetch all orders for the Admin
     useEffect(() => {
@@ -24,19 +26,16 @@ const AdminOrders = () => {
         fetchOrders();
     }, []);
 
-    // ✅ Logic to trigger Warranty Registration
-    const handleRegisterWarranty = async (orderId) => {
-        try {
-            const token = localStorage.getItem('token');
-            // Assuming your separate Warranty Backend has this endpoint
-            await api.post(`/warranties/register-from-order/${orderId}`, {}, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            alert(`Warranty successfully registered for Order #${orderId}`);
-        } catch (err) {
-            alert("Warranty Registration Failed: " + (err.response?.data?.message || "Check backend logs"));
-        }
-    };
+    // ✅ UPDATED REDIRECTION LOGIC: Passes pre-filled data to Register Warranty page
+    const handleRegisterClick = (order) => {
+    // ✅ PASSING THE DATA: These keys must match the receiver
+    navigate('/admin/warranty-register', { 
+        state: { 
+            preSelectedProductName: order.product?.name, // Must be 'preSelectedProductName'
+            preSelectedCustomerName: order.customer?.username // Must be 'preSelectedCustomerName'
+        } 
+    });
+};
 
     if (loading) return <div className="p-10 text-center font-black animate-pulse">LOADING GLOBAL ORDERS...</div>;
 
@@ -58,7 +57,7 @@ const AdminOrders = () => {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-900 text-white uppercase text-[10px] font-black tracking-widest">
-                                <th className="p-6">Order ID</th>
+                                <th className="p-6 text-center">Order ID</th>
                                 <th className="p-6">Customer Details</th>
                                 <th className="p-6">Product Info</th>
                                 <th className="p-6">Shipping & Contact</th>
@@ -69,7 +68,7 @@ const AdminOrders = () => {
                         <tbody className="divide-y divide-slate-100">
                             {orders.map((order) => (
                                 <tr key={order.id} className="hover:bg-slate-50 transition-colors group">
-                                    <td className="p-6">
+                                    <td className="p-6 text-center">
                                         <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-lg font-black text-sm">
                                             #{order.id}
                                         </span>
@@ -95,6 +94,7 @@ const AdminOrders = () => {
                                         <div className="space-y-1.5">
                                             <div className="flex items-start gap-2 text-xs text-slate-500">
                                                 <MapPin size={14} className="text-red-400 shrink-0" />
+                                                {/* Displays actual saved data instead of N/A */}
                                                 <span className="leading-tight">{order.shippingAddress || "N/A"}</span>
                                             </div>
                                             <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
@@ -108,7 +108,7 @@ const AdminOrders = () => {
                                     </td>
                                     <td className="p-6 text-center">
                                         <button 
-                                            onClick={() => handleRegisterWarranty(order.id)}
+                                            onClick={() => handleRegisterClick(order)} // ✅ Redirects to Register Warranty page
                                             className="bg-slate-900 text-white px-5 py-3 rounded-xl text-[10px] font-black flex items-center gap-2 hover:bg-yellow-500 hover:text-slate-900 transition-all shadow-lg active:scale-95 group-hover:shadow-yellow-200"
                                         >
                                             <ShieldCheck size={16} /> REGISTER WARRANTY

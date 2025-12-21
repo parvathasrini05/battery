@@ -1,123 +1,160 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../api/axiosConfig';
-import { ShieldCheck, User, Package, Hash, Calendar, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  User, 
+  Package, 
+  Hash, 
+  Calendar, 
+  Loader2, 
+  CheckCircle, 
+  AlertCircle, 
+  Search 
+} from 'lucide-react';
 
 const WarrantyRegister = () => {
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(true);
-  const [status, setStatus] = useState({ type: '', msg: '' });
+  const location = useLocation();
   
-  // Lists fetched from your DB for the dropdowns
-  const [products, setProducts] = useState([]);
-  const [customers, setCustomers] = useState([]);
+  // ✅ 1. Extract the names passed from the Order Hub
+  const { preSelectedProductName, preSelectedCustomerName } = location.state || {};
 
-  // Form State matching your Warranty Model
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState({ type: '', msg: '' });
+
+  // ✅ 2. Initialize formData with auto-filled values if redirected
   const [formData, setFormData] = useState({
-    productId: '',
-    customerId: '',
+    productName: preSelectedProductName || '',
+    customerName: preSelectedCustomerName || '',
     serialNumber: '',
     warrantyStart: new Date().toISOString().split('T')[0] 
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    try {
-      // Parallel fetch to populate the dropdowns
-      const [prodRes, custRes] = await Promise.all([
-        api.get('/products'), 
-        api.get('/api/auth/users') // Ensure this endpoint exists to list users
-      ]);
-      setProducts(prodRes.data);
-      setCustomers(custRes.data);
-    } catch (err) {
-      console.error("Failed to load dependency data", err);
-    } finally {
-      setFetching(false);
-    }
-  };
-
+  // ✅ 3. Handle Form Submission
   const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
     setStatus({ type: '', msg: '' });
 
     try {
-      // Connects to: @PostMapping("/create/{productId}/{customerId}")
-      const response = await api.post(
-        `/api/warranties/create/${formData.productId}/${formData.customerId}`, 
-        {
-          serialNumber: formData.serialNumber,
-          warrantyStart: formData.warrantyStart
-        }
-      );
-      
-      setStatus({ 
-        type: 'success', 
-        msg: `Warranty Activated! Expiry: ${response.data.warrantyEnd}` 
-      });
-      setFormData({ ...formData, serialNumber: '' }); 
+        // ✅ 1. Retrieve the token from storage
+        const token = localStorage.getItem('token');
+
+        // ✅ 2. Pass the token in the headers object
+        const response = await api.post('/warranties/create-by-name', formData, {
+            headers: { 
+                'Authorization': `Bearer ${token}` 
+            }
+        });
+        
+        setStatus({ 
+            type: 'success', 
+            msg: `Warranty Activated for ${formData.customerName}!` 
+        });
+        setFormData(prev => ({ ...prev, serialNumber: '' })); 
     } catch (err) {
-      setStatus({ type: 'error', msg: "Failed to create warranty record." });
+        // ✅ 3. Improved error reporting
+        const errorMsg = err.response?.data?.message || "Verify names and try again.";
+        setStatus({ type: 'error', msg: errorMsg });
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
-
-  if (fetching) return <div className="flex justify-center p-20"><Loader2 className="animate-spin text-yellow-500" size={40}/></div>;
-
+};
   return (
     <div className="max-w-5xl mx-auto p-6 animate-in fade-in duration-500">
       <header className="mb-8">
-        <h1 className="text-3xl font-black text-slate-900 uppercase tracking-tight">
+        <h1 className="text-3xl font-black text-slate-900 uppercase italic tracking-tighter">
           Register <span className="text-yellow-500">Warranty</span>
         </h1>
-        <p className="text-slate-500 font-medium italic">Link serial numbers to customers </p>
+        <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest mt-1">
+          Manual Name-Based Linkage
+        </p>
       </header>
 
-      <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl">
+      <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-2xl">
+        {/* Status Feedback UI */}
         {status.msg && (
-          <div className={`mb-8 p-4 rounded-xl flex items-center gap-3 font-bold ${status.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+          <div className={`mb-8 p-4 rounded-xl flex items-center gap-3 font-bold ${
+            status.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+          }`}>
             {status.type === 'success' ? <CheckCircle /> : <AlertCircle />} {status.msg}
           </div>
         )}
 
-        <form onSubmit={handleRegister} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleRegister} className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          {/* ✅ Manual Product Name Input */}
           <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2"><Package size={16} /> Product</label>
-            <select required className="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:border-yellow-500"
-              value={formData.productId} onChange={(e) => setFormData({...formData, productId: e.target.value})}>
-              <option value="">-- Choose Battery --</option>
-              {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
+            <label className="text-xs font-black text-slate-400 uppercase ml-1 flex items-center gap-2">
+                <Package size={14} /> Product Name
+            </label>
+            <div className="relative">
+                <input 
+                  type="text" 
+                  required 
+                  placeholder="e.g. Amaron mega" 
+                  className="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-yellow-500 font-bold"
+                  value={formData.productName} 
+                  onChange={(e) => setFormData({...formData, productName: e.target.value})} 
+                />
+                <Search className="absolute left-4 top-4 text-slate-300" size={18} />
+            </div>
           </div>
 
+          {/* ✅ Manual Customer Name Input */}
           <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2"><User size={16} /> Customer</label>
-            <select required className="w-full p-4 bg-slate-50 border rounded-xl outline-none focus:border-yellow-500"
-              value={formData.customerId} onChange={(e) => setFormData({...formData, customerId: e.target.value})}>
-              <option value="">-- Choose User --</option>
-              {customers.map(c => <option key={c.id} value={c.id}>{c.username}</option>)}
-            </select>
+            <label className="text-xs font-black text-slate-400 uppercase ml-1 flex items-center gap-2">
+                <User size={14} /> Customer Name
+            </label>
+            <div className="relative">
+                <input 
+                  type="text" 
+                  required 
+                  placeholder="e.g. BHAVA" 
+                  className="w-full p-4 pl-12 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:border-yellow-500 font-bold"
+                  value={formData.customerName} 
+                  onChange={(e) => setFormData({...formData, customerName: e.target.value})} 
+                />
+                <Search className="absolute left-4 top-4 text-slate-300" size={18} />
+            </div>
           </div>
 
+          {/* Serial Number Input */}
           <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2"><Hash size={16} /> Serial Number</label>
-            <input type="text" required placeholder="SN-XXXX-XXXX" className="w-full p-4 bg-slate-50 border rounded-xl focus:border-yellow-500"
-              value={formData.serialNumber} onChange={(e) => setFormData({...formData, serialNumber: e.target.value})} />
+            <label className="text-xs font-black text-slate-400 uppercase ml-1 flex items-center gap-2">
+                <Hash size={14} /> Serial Number
+            </label>
+            <input 
+              type="text" 
+              required 
+              placeholder="SN-XXXX-XXXX" 
+              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-yellow-500 font-bold uppercase tracking-widest"
+              value={formData.serialNumber} 
+              onChange={(e) => setFormData({...formData, serialNumber: e.target.value.toUpperCase()})} 
+            />
           </div>
 
+          {/* Purchase Date Input */}
           <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 flex items-center gap-2"><Calendar size={16} /> Start Date</label>
-            <input type="date" required className="w-full p-4 bg-slate-50 border rounded-xl focus:border-yellow-500"
-              value={formData.warrantyStart} onChange={(e) => setFormData({...formData, warrantyStart: e.target.value})} />
+            <label className="text-xs font-black text-slate-400 uppercase ml-1 flex items-center gap-2">
+                <Calendar size={14} /> Purchase Date
+            </label>
+            <input 
+              type="date" 
+              required 
+              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-yellow-500 font-bold"
+              value={formData.warrantyStart} 
+              onChange={(e) => setFormData({...formData, warrantyStart: e.target.value})} 
+            />
           </div>
 
-          <button disabled={loading} className="md:col-span-2 w-full bg-slate-900 text-white font-black py-5 rounded-2xl hover:bg-slate-800 transition-all active:scale-95 flex items-center justify-center gap-3 shadow-2xl shadow-slate-200">
-            {loading ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-            {loading ? 'SYNCING WITH BACKEND...' : 'ACTIVATE PROTECTION PLAN'}
+          {/* Submit Action */}
+          <button 
+            disabled={loading} 
+            className="md:col-span-2 w-full bg-slate-900 text-white font-black py-5 rounded-3xl hover:bg-yellow-500 hover:text-slate-900 transition-all active:scale-95 flex items-center justify-center gap-3 shadow-xl disabled:bg-slate-300"
+          >
+            {loading ? <Loader2 className="animate-spin" /> : <ShieldCheck size={20} />}
+            {loading ? 'VERIFYING NAMES...' : 'ACTIVATE PROTECTION PLAN'}
           </button>
         </form>
       </div>
