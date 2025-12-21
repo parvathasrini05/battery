@@ -1,7 +1,7 @@
 package com.project.battery.models;
 
 import jakarta.persistence.*;
-
+import lombok.Data;
 import java.time.LocalDate;
 import java.math.BigDecimal; // Import for totalAmount
 
@@ -27,15 +27,6 @@ public class Order {
     // These fields were causing the errors in OrderService:
     private BigDecimal totalAmount; 
     private String orderStatus; 
-<<<<<<< Updated upstream
-    private String shippingAddress;
-    private String contactNumber;
-
-
-   
-
-
-=======
    
 
 
@@ -45,7 +36,6 @@ public class Order {
     private String contactNumber;
 
 
->>>>>>> Stashed changes
     // Constructor (optional, based on your previous code)
     public Order() {}
 
