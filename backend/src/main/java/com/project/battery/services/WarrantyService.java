@@ -63,6 +63,17 @@ public class WarrantyService {
         return warrantyRepository.save(warranty);
     }
 
+    @Transactional
+    public Warranty updateWarranty(Long id, Warranty updatedWarranty) {
+        return warrantyRepository.findById(id).map(warranty -> {
+            warranty.setSerialNumber(updatedWarranty.getSerialNumber());
+            warranty.setWarrantyStart(updatedWarranty.getWarrantyStart());
+            warranty.setWarrantyEnd(updatedWarranty.getWarrantyEnd());
+            // Add any other specific fields that need updating
+            return warrantyRepository.save(warranty);
+        }).orElseThrow(() -> new RuntimeException("Warranty not found with id: " + id));
+    }
+    
     public void deleteWarranty(Long id) {
         warrantyRepository.deleteById(id);
     }

@@ -5,7 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
 @Entity
 @Table(name = "customers")
 public class Customer {
@@ -18,7 +19,10 @@ public class Customer {
     private String lastName; // NEW
     private String email;
     private String phone;
-    private String address; // NEW: For delivery/installation
+    private String address; 
+    @OneToOne
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private User user;// NEW: For delivery/installation
 
     public Customer() {}
 

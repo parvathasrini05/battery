@@ -27,6 +27,7 @@ public class Order {
     // These fields were causing the errors in OrderService:
     private BigDecimal totalAmount; 
     private String orderStatus; 
+<<<<<<< Updated upstream
     private String shippingAddress;
     private String contactNumber;
 
@@ -34,6 +35,17 @@ public class Order {
    
 
 
+=======
+   
+
+
+    private String shippingAddress; // ✅ ADD THIS
+
+
+    private String contactNumber;
+
+
+>>>>>>> Stashed changes
     // Constructor (optional, based on your previous code)
     public Order() {}
 

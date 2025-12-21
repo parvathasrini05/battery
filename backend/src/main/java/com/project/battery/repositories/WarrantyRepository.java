@@ -12,7 +12,8 @@ public interface WarrantyRepository extends JpaRepository<Warranty, Long> {
     // Existing methods...
     
     // 💡 NEW Method for Warranty Checker
-    Optional<Warranty> findBySerialNumberAndCustomerPhone(String serialNumber, String phone);
+	Optional<Warranty> findBySerialNumberAndCustomerPhone(String serialNumber, String phone);
+
 
     List<Warranty> findByCustomerId(Long customerId);
     List<Warranty> findByProductId(Long productId);
