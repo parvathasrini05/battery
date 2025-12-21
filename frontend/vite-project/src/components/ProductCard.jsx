@@ -20,7 +20,7 @@ const ProductCard = ({ item, type, onUpdate, onEditClick, onDeleteClick }) => {
     // ✅ CLEANED PURCHASE LOGIC (Wrapped in one async function)
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
-        const customerId = localStorage.getItem('userId');
+        const customerId = localStorage.getItem('id');
         const token = localStorage.getItem('token'); // ✅ GET THE STORED TOKEN
         
 
