@@ -20,6 +20,8 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "product_id", referencedColumnName = "id", nullable = false)
     private Product product;
+    
+    
 
     private int quantity;
     private LocalDate orderDate;

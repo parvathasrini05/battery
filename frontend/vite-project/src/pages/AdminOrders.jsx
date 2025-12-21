@@ -16,7 +16,8 @@ const AdminOrders = () => {
                 const res = await api.get('/orders', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                setOrders(res.data);
+                const activeOrders = (res.data || []).filter(order => order.orderStatus !== 'CANCELLED');
+        setOrders(activeOrders);
             } catch (err) {
                 console.error("Error fetching orders:", err);
             } finally {

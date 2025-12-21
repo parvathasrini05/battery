@@ -76,7 +76,12 @@ public class OrderService {
     }
     
     public void deleteOrder(Long id) { 
-        orderRepository.deleteById(id); 
+    	Order order = orderRepository.findById(id)
+    	        .orElseThrow(() -> new RuntimeException("Order not found"));
+
+    	    // ✅ Instead of deleting, just change the status
+    	    order.setOrderStatus("CANCELLED");
+    	    orderRepository.save(order);
     }
     
     // --- Invoice Generation Logic ---
