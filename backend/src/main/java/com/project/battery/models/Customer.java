@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.JoinColumn;
+
 @Entity
 @Table(name = "customers")
 public class Customer {
@@ -19,7 +20,7 @@ public class Customer {
     private String lastName; // NEW
     private String email;
     private String phone;
-    private String address; 
+    private String address;
     @OneToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;// NEW: For delivery/installation
@@ -81,5 +82,13 @@ public class Customer {
     }
     public void setAddress(String address) { 
         this.address = address; 
+    }
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    // Also add the Getter to avoid future errors
+    public User getUser() {
+        return user;
     }
 }

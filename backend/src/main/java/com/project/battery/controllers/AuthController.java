@@ -2,7 +2,9 @@ package com.project.battery.controllers;
 
 import com.project.battery.config.JwtUtils;
 import com.project.battery.models.User;
+import com.project.battery.models.Customer;
 import com.project.battery.repositories.UserRepository;
+import com.project.battery.repositories.CustomerRepository;
 import com.project.battery.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,15 +24,18 @@ public class AuthController {
     private final JwtUtils jwtUtils;
     private final UserService userService;
     private final UserRepository userRepository;
+    private final CustomerRepository customerRepository;
 
     public AuthController(AuthenticationManager authenticationManager,
                           JwtUtils jwtUtils,
                           UserService userService,
-                          UserRepository userRepository) {
+                          UserRepository userRepository,
+                          CustomerRepository customerRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtUtils = jwtUtils;
         this.userService = userService;
         this.userRepository = userRepository;
+        this.customerRepository = customerRepository;
     }
 
     // =========================
@@ -39,7 +44,19 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
         try {
+            // 1. Save the User through existing service
             User savedUser = userService.saveUser(user);
+
+            // 2. ✅ AUTOMATION: Automatically create the Customer profile
+            // This ensures every new user like 'Bhava' is immediately ready for warranty
+            Customer customer = new Customer();
+            customer.setUser(savedUser); // Link the OneToOne relationship
+            customer.setFirstName(savedUser.getUsername()); // Placeholder name
+            customer.setEmail(savedUser.getEmail());
+            customer.setPhone("N/A"); // Default placeholder
+            
+            customerRepository.save(customer); // Save to DB
+
             return ResponseEntity.ok(savedUser);
         } catch (RuntimeException e) {
             return ResponseEntity
