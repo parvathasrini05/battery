@@ -12,7 +12,6 @@ const Navbar = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    // Using window.location.href ensures a total state reset
     window.location.href = '/auth';
   };
 
@@ -29,7 +28,7 @@ const Navbar = () => {
     <nav className="fixed top-0 w-full z-50 bg-slate-900 border-b border-slate-800 shadow-2xl h-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full">
         <div className="flex justify-between h-full items-center">
-           
+            
           {/* Logo Section */}
           <Link to="/" className="flex items-center gap-3">
              <div className="bg-yellow-500 p-1.5 rounded-lg">
@@ -51,24 +50,25 @@ const Navbar = () => {
               <Package size={18} /> Catalog
             </button>
 
-            
+            {/* ✅ USER ONLY LINKS: Only show if NOT an admin */}
+            {!isAdmin && (
+              <>
+                <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
+                <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
+                {isLoggedIn && (
+                   <NavLink to="/my-orders" icon={<Package size={18} />} label="My Orders" />
+                )}
+              </>
+            )}
 
-            <NavLink to="/warranty-check" icon={<ShieldCheck size={18} />} label="Warranty" />
-            <NavLink to="/services" icon={<Wrench size={18} />} label="Services" />
-            {isLoggedIn && !isAdmin && (
-  <NavLink to="/my-orders" icon={<Package size={18} />} label="My Orders" />
-)}
-            
-
-            {/* DASHBOARD & ORDERS: Visible only to logged-in Admins */}
-{isLoggedIn && isAdmin && (
-  <>
-    <NavLink to="/admin-hub" icon={<LayoutDashboard size={18} />} label="Dashboard" />
-    
-    {/* ✅ Correctly wrapped inside the fragment to prevent Vite syntax errors */}
-    <NavLink to="/admin/orders" icon={<Package size={18} />} label="Orders" />
-  </>
-)}
+            {/* ✅ ADMIN ONLY LINKS: Visible only to logged-in Admins */}
+            {isLoggedIn && isAdmin && (
+              <>
+                <NavLink to="/admin-hub" icon={<LayoutDashboard size={18} />} label="Dashboard" />
+                <NavLink to="/admin/orders" icon={<Package size={18} />} label="Orders" />
+                <NavLink to="/admin/services" icon={<Wrench size={18} />} label="Service Hub" />
+              </>
+            )}
 
             {/* Notification Bell */}
             <button className="p-2 text-slate-300 hover:text-yellow-500 hover:bg-slate-800 rounded-full relative transition-all">

@@ -5,7 +5,7 @@ import { Package, MapPin, Loader2, Trash2, AlertCircle } from 'lucide-react';
 const MyOrders = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-    const userId = localStorage.getItem('userId');
+    const userId = localStorage.getItem('id');
 
     useEffect(() => {
         if (userId) fetchUserOrders();
