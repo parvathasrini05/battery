@@ -20,7 +20,13 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "product_id", referencedColumnName = "id", nullable = false)
     private Product product;
-    
+    @ManyToOne
+    @JoinColumn(name = "accessory_id")
+    private Accessory accessory;
+
+    // Add getters and setters
+    public Accessory getAccessory() { return accessory; }
+    public void setAccessory(Accessory accessory) { this.accessory = accessory; }
     
 
     private int quantity;
