@@ -65,19 +65,21 @@ public class SecurityConfig {
                 // 1. PUBLIC
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers("/api/warranties/check/**").permitAll() 
-
+              
                 // 2. AUTHENTICATED (CUSTOMERS + ADMIN)
                 .requestMatchers("/api/notifications/**").authenticated() 
                 .requestMatchers("/api/products/**").authenticated()      
                 .requestMatchers("/api/accessories/**").authenticated()
                 .requestMatchers("/api/orders/create").authenticated()
+                .requestMatchers("/api/warranties/my-warranties/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/services").authenticated()
 
                 // 3. ADMIN ONLY
                 .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/accessories/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
-                .requestMatchers("/api/warranties/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers("/api/warranties/register").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
+                .requestMatchers("/api/warranties/all").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/customers/**", "/api/orders", "/api/claims/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/services/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/admin/dashboard/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
